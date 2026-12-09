@@ -67,6 +67,18 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--i
 #gate .ok input{width:22px;height:22px;flex:none;margin-top:2px}
 #gate button[type=submit]{width:100%;margin-top:18px;background:var(--blue);color:#fff;font-size:19px;min-height:54px;border-radius:16px}
 #gerr{color:#c0123f;font-weight:700;font-size:15px;min-height:1.4em;margin-top:8px}
+
+/* admin */
+#adm{position:fixed;inset:0;z-index:10;background:#f4f5fa;overflow-y:auto}
+#adm .w{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+#adm .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+#adm h2{font-size:30px;margin:0}#adm .bigN{font-family:"Secular One";font-size:40px;color:var(--blue);line-height:1}
+#adm .box{background:#fff;border-radius:22px;padding:18px}
+#adm input{width:100%;min-height:50px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font:16px Rubik,sans-serif}
+#adm .ld{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 0;border-top:1px solid var(--line)}
+#adm .ld b{font-size:18px}#adm .ld a{color:var(--blue);font-weight:700;text-decoration:none;direction:ltr;unicode-bidi:embed}
+#adm .ld small{grid-column:1/-1;color:var(--mute)}
+#aerr{color:#c0123f;font-weight:700;min-height:1.5em;margin-top:8px}
 </style>
 </head>
 <body>
@@ -165,6 +177,19 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--i
  </div>
  <div class="page" id="page"><div class="in" id="pin"></div></div>
  <div class="foot"><button id="next">המשך ←</button></div>
+</div>
+
+<div id="adm" class="hide" role="dialog" aria-label="ניהול">
+ <div class="w">
+  <div class="hd"><h2>🔒 ניהול</h2><button class="ghost" id="aclose" style="color:var(--ink)">סגירה</button></div>
+  <form id="alog" class="box"><input type="password" id="apw" placeholder="סיסמה" aria-label="סיסמה" autocomplete="current-password">
+   <button class="dark" style="width:100%;margin-top:12px">כניסה</button><div id="aerr" role="alert"></div></form>
+  <div id="adata" class="hide">
+   <div class="hd"><div><span class="bigN" id="an">0</span> השאירו פרטים</div>
+    <div style="display:flex;gap:8px"><button class="dark" id="acopy" style="font-size:15px">העתקה</button><button class="dark" id="aref" style="background:var(--blue);font-size:15px">רענון</button></div></div>
+   <div class="box"><input id="aq" placeholder="חיפוש לפי שם או טלפון" aria-label="חיפוש"><div id="alist"></div><div id="acp" class="note"></div></div>
+  </div>
+ </div>
 </div>
 
 <div id="gate" class="hide" role="dialog" aria-labelledby="gt">
@@ -387,6 +412,27 @@ $('#gform').addEventListener('submit',async e=>{
  }catch(_){err.textContent='משהו נתקע בשמירה. נסו שוב.'}
  finally{$('#gsub').disabled=false;$('#gsub').textContent='לדוח שלי ←'}
 });
+/* secret: tap Skibidi 5 times */
+let taps=0,tapT=0,APASS='',AROWS=[];
+document.querySelector('.mascot').addEventListener('click',()=>{const n=Date.now();taps=n-tapT<1500?taps+1:1;tapT=n;
+ if(taps>=5){taps=0;$('#adm').classList.remove('hide');$('#adata').classList.add('hide');$('#alog').classList.remove('hide');$('#apw').value='';$('#aerr').textContent='';$('#apw').focus()}});
+async function aload(){
+ const r=await fetch(SB+'/rest/v1/rpc/admin_leads',{method:'POST',headers:{apikey:SBK,'content-type':'application/json'},body:JSON.stringify({pass:APASS})});
+ if(!r.ok)throw 0;AROWS=await r.json();adraw();
+}
+function adraw(){
+ const q=$('#aq').value.trim(),f=AROWS.filter(x=>!q||`${x.first_name} ${x.last_name} ${x.phone}`.includes(q));
+ $('#an').textContent=AROWS.length;
+ $('#alist').innerHTML=f.map(x=>{const d=new Date(x.created_at),tel=String(x.phone).replace(/[^\d+]/g,'');
+  return `<div class="ld"><b>${esc(x.first_name)} ${esc(x.last_name)}</b><a href="tel:${esc(tel)}">${esc(x.phone)}</a><small>${d.toLocaleDateString('he-IL')} ${d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})} · צ'אט של ${esc(x.chat_people??'?')} אנשים, ${esc(x.chat_messages??'?')} הודעות</small></div>`}).join('')||'<p>אין עדיין אף אחד.</p>';
+}
+$('#alog').addEventListener('submit',async e=>{e.preventDefault();APASS=$('#apw').value;$('#aerr').textContent='בודק…';
+ try{await aload();$('#alog').classList.add('hide');$('#adata').classList.remove('hide')}catch(_){$('#aerr').textContent='סיסמה שגויה'}});
+$('#aclose').onclick=()=>{$('#adm').classList.add('hide');APASS='';AROWS=[];$('#alist').innerHTML=''};
+$('#aref').onclick=()=>aload().catch(()=>{});
+$('#aq').oninput=adraw;
+$('#acopy').onclick=async()=>{const t=AROWS.map(x=>`${x.first_name} ${x.last_name}\t${x.phone}\t${new Date(x.created_at).toLocaleDateString('he-IL')}`).join('\n');
+ try{await navigator.clipboard.writeText(t);$('#acp').textContent='הועתק!'}catch(_){$('#acp').textContent='ההעתקה נחסמה'}};
 const reset=()=>{$('#rep').classList.add('hide');$('#land').classList.remove('hide');$('#file').value='';status('');scrollTo(0,0)};
 $('#next').onclick=()=>cur===TOTAL-1?reset():show(cur+1);
 $('#prev').onclick=()=>cur===0?reset():show(cur-1);
