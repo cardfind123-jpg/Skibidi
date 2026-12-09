@@ -315,7 +315,7 @@ function statsText(s){
 let S=null,R=null,RERR=null,cur=0,MSGS=null;
 const TOTAL=7;
 const cols=(f)=>`<div class="cols">${S.people.slice(0,4).map(p=>`<div><div class="who"><i style="background:${p.col}"></i>${esc(p.name)}</div>${f(p)}</div>`).join('')}</div>`;
-const waitHtml=()=>RERR?`<div class="wait"><div>סקיבידי התבלבל באמצע.<br><button class="dark" id="retry" style="margin-top:14px">לנסות שוב</button></div></div>`
+const waitHtml=()=>RERR?`<div class="wait"><div>סקיבידי התבלבל באמצע.<br><button class="dark" id="retry" style="margin-top:14px">לנסות שוב</button><p class="note" style="direction:ltr;text-align:left;overflow-wrap:anywhere">${esc(typeof RERR==='string'?RERR:'')}</p></div></div>`
  :`<div class="wait"><span class="dots"><i></i><i></i><i></i></span><span id="wt">סקיבידי עוד קורא…</span></div>`;
 
 const PAGES=[
@@ -360,16 +360,14 @@ async function copy(){
 }
 
 async function fetchReport(){
- R=null;RERR=null;
+ R=null;RERR=null;const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),120000);
  try{
-  const r=await fetch('/api/report',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat:chatText(MSGS),stats:statsText(S)})});
-  if(!r.ok||!r.body)throw 0;
-  const rd=r.body.getReader(),dec=new TextDecoder();let text='';
-  for(;;){const {done,value}=await rd.read();if(done)break;text+=dec.decode(value,{stream:true});
-   const w=$('#wt');if(w)w.textContent=`סקיבידי כותב… (${fmt(text.length)} תווים)`}
-  if(text.includes('__ERROR__'))throw 0;
+  const r=await fetch('/api/report',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat:chatText(MSGS),stats:statsText(S)}),signal:ctl.signal});
+  const text=await r.text();
+  if(!r.ok){let m=text;try{m=JSON.parse(text).error||text}catch(_){}throw new Error(`${r.status}: ${m}`.slice(0,400))}
   R=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
- }catch(e){RERR=true}
+ }catch(e){RERR=e.name==='AbortError'?'timeout':(e.message||'error')}
+ finally{clearTimeout(to)}
  if(cur>=3)show(cur);
 }
 

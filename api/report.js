@@ -25,65 +25,63 @@ const SHAPE = `החזר JSON בלבד, בלי טקסט לפני או אחרי, �
 }
 stories: 2-3 פרשות, בכל אחת 2-4 ציטוטים. dictionary: 4-7 ערכים. files: כל המשתתפים הפעילים (עד 8).`;
 
-const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"];
+const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.0-flash"];
 const clip = (s, n) => String(s ?? "").slice(0, n);
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
-async function handler(req) {
-  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+async function ask(key, payload) {
+  const errors = [];
+  for (const model of MODELS) {
+    for (const withThinking of [true, false]) {
+      const p = JSON.parse(payload);
+      if (!withThinking) delete p.generationConfig.thinkingConfig;
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 55000);
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(p), signal: ctl.signal,
+        });
+        const txt = await r.text();
+        if (!r.ok) {
+          errors.push(`${model}${withThinking ? "" : " (no-think)"}: ${r.status} ${txt.slice(0, 200)}`);
+          if (r.status === 400 && withThinking) continue; // retry same model without thinkingConfig
+          break; // next model
+        }
+        const j = JSON.parse(txt);
+        const out = (j.candidates?.[0]?.content?.parts || []).filter(x => !x.thought).map(x => x.text || "").join("");
+        if (!out) { errors.push(`${model}: empty (${j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || "?"})`); break; }
+        return { model, text: out };
+      } catch (e) {
+        errors.push(`${model}: ${e.name === "AbortError" ? "timeout" : e.message}`); break;
+      } finally { clearTimeout(t); }
+    }
+  }
+  return { errors };
+}
+
+export async function GET(req) {
+  const key = process.env.SKIBIDI_GEMINI_KEY;
+  if (!key) return json({ ok: false, problem: "SKIBIDI_GEMINI_KEY is missing in Vercel" });
+  const res = await ask(key, JSON.stringify({ contents: [{ role: "user", parts: [{ text: "ענה במילה אחת: שלום" }] }], generationConfig: { maxOutputTokens: 50, thinkingConfig: { thinkingBudget: 0 } } }));
+  return json(res.text ? { ok: true, model: res.model, answer: res.text } : { ok: false, errors: res.errors });
+}
+
+export async function POST(req) {
   let body;
-  try { body = await req.json(); } catch { return Response.json({ error: "bad json" }, { status: 400 }); }
+  try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   const chat = clip(body.chat, 70000);
   const stats = clip(body.stats, 4000);
-  if (chat.length < 50) return Response.json({ error: "chat too short" }, { status: 400 });
+  if (chat.length < 50) return json({ error: "chat too short" }, 400);
   const key = process.env.SKIBIDI_GEMINI_KEY;
-  if (!key) return Response.json({ error: "ai not active" }, { status: 503 });
-
+  if (!key) return json({ error: "SKIBIDI_GEMINI_KEY missing" }, 503);
   const user = `נתונים שחושבו מהצ'אט:\n${stats}\n\nהצ'אט:\n"""\n${chat}\n"""\n\n${SHAPE}`;
   const payload = JSON.stringify({
     systemInstruction: { parts: [{ text: SYSTEM }] },
     contents: [{ role: "user", parts: [{ text: user }] }],
     generationConfig: { responseMimeType: "application/json", maxOutputTokens: 8192, temperature: 0.9, thinkingConfig: { thinkingBudget: 0 } },
   });
-
-  const open = async (model) => {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
-      method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: payload,
-    });
-    if (!r.ok || !r.body) { const e = new Error("gemini " + r.status); e.status = r.status; throw e; }
-    return r;
-  };
-
-  const enc = new TextEncoder(), dec = new TextDecoder();
-  const stream = new ReadableStream({
-    async start(ctrl) {
-      try {
-        let r;
-        try { r = await open(MODELS[0]); }
-        catch (e) { if ([400, 404, 429, 500, 503].includes(e.status)) r = await open(MODELS[1]); else throw e; }
-        const rd = r.body.getReader(); let buf = "";
-        for (;;) {
-          const { done, value } = await rd.read(); if (done) break;
-          buf += dec.decode(value, { stream: true });
-          let i;
-          while ((i = buf.indexOf("\n")) >= 0) {
-            const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-            if (!line.startsWith("data:")) continue;
-            try {
-              const j = JSON.parse(line.slice(5));
-              const t = (j.candidates?.[0]?.content?.parts || []).map(p => p.thought ? "" : (p.text || "")).join("");
-              if (t) ctrl.enqueue(enc.encode(t));
-            } catch {}
-          }
-        }
-      } catch (e) {
-        console.error("report failed", e?.status || "", e?.message || e);
-        ctrl.enqueue(enc.encode("\n__ERROR__"));
-      }
-      ctrl.close();
-    },
-  });
-  return new Response(stream, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  const res = await ask(key, payload);
+  if (!res.text) { console.error("report failed", res.errors); return json({ error: res.errors.join(" | ") }, 502); }
+  return new Response(res.text, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
 }
 
-export async function POST(req) { return handler(req); }
-export const config = { maxDuration: 60 };
+export const maxDuration = 60;
