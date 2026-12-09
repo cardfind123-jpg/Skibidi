@@ -4,102 +4,73 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מה סקיבידי חושב?</title>
-<meta name="description" content="מעלים צ'אט מוואטסאפ, וסקיבידי קורא הכול ואומר מה הוא באמת חושב על כל אחד: הקצב שלכם, טביעת הצחוק, המילון של הקבוצה ותיקים אישיים.">
+<meta name="description" content="מעלים צ'אט, בוחרים מי אתם בשיחה, וסקיבידי קורא הכול ואומר מה באמת קורה ביניכם: מי יוזם, נקודות מפנה, מילון, פרסים ומצב קראש.">
 <meta property="og:title" content="מה סקיבידי חושב?">
 <meta property="og:description" content="תן לסקיבידי את הצ'אט שלכם. הוא יגיד מה הוא באמת חושב על כל אחד.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#2f5bff;--ink:#16141f;--bg:#fff;--soft:#f3f4f8;--lime:#d7ff3a;--mute:#6b6878;--line:#e6e6ee;
---peach:#fdd0b5;--peachI:#6b2e05;--mint:#bdf2df;--mintI:#123d33;--rose:#fcc5d3;--roseI:#8d1239;--sun:#fdebb3;--sunI:#5a4300;--bub:#dcfbd2}
+:root{--blue:#2f5bff;--ink:#16141f;--bg:#fff;--soft:#f3f4f8;--lime:#d7ff3a;--mute:#6b6878;--line:#e6e6ee;--hot:#ff4d6d;
+--peach:#fdd0b5;--peachI:#6b2e05;--mint:#bdf2df;--mintI:#123d33;--rose:#fcc5d3;--roseI:#8d1239;--sun:#fdebb3;--sunI:#5a4300;--sky:#cfe0ff;--skyI:#132f73;--bub:#dcfbd2}
 *{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 Rubik,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Secular One",Rubik,sans-serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0 0 .5em}
-button{font:inherit;cursor:pointer;min-height:48px;border-radius:999px;border:0;padding:10px 22px;font-weight:700}
-button:focus-visible,label:focus-within,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button,select{font:inherit;cursor:pointer;min-height:48px;border-radius:999px;border:0;padding:10px 22px;font-weight:700}
+button:focus-visible,label:focus-within,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
 .hide{display:none!important}.note{color:var(--mute);font-size:14px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-/* landing */
-.hero{background:var(--blue);color:#fff;padding:clamp(28px,5vw,64px) max(5vw,16px)}
-.hero .wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,56px);align-items:center}
-.hero h1{font-size:clamp(46px,7.5vw,88px);margin-bottom:.15em}.hero h1 span{color:var(--lime)}
-.lead{font-size:clamp(18px,2vw,22px);max-width:34ch;margin:0 0 22px;font-weight:500}
-.drop{display:block;position:relative;background:#fff;color:var(--ink);border:3px dashed var(--ink);border-radius:22px;padding:22px;text-align:center;cursor:pointer;transition:transform .2s}
-.drop:hover,.drop.over{transform:rotate(-1deg) scale(1.01)}
-.drop b{font-family:"Secular One";font-size:23px;display:block}.drop small{color:var(--mute);font-size:14px}
-.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.dark{background:var(--ink);color:#fff}.blue{background:var(--blue);color:#fff}.ghost{background:transparent;color:inherit;border:2px solid currentColor}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
-.dark{background:var(--ink);color:#fff}.ghost{background:transparent;color:inherit;border:2px solid currentColor}
-details.paste{margin-top:12px}details.paste summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--ink);padding:12px;font:16px/1.5 Rubik,sans-serif;direction:auto}
-#status{font-weight:700;min-height:1.6em;margin-top:10px;color:var(--lime)}
-.mascot{width:100%;max-width:380px;justify-self:center}
-.mascot .bob{animation:bob 3s ease-in-out infinite;transform-origin:160px 320px}
-@keyframes bob{50%{transform:rotate(-3deg) translateY(-6px)}}
-.how{max-width:1100px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.how div{background:var(--soft);border-radius:20px;padding:20px}.how h3{font-size:21px}.how p{margin:0;color:var(--mute);font-size:16px}
-.priv{background:var(--ink);color:#fff;padding:clamp(28px,4vw,56px) max(5vw,16px)}.priv div{max-width:1100px;margin:0 auto}
-.priv h2{color:var(--lime);font-size:30px}.priv p{max-width:70ch;color:#cfcde0;margin:0 0 10px;font-size:16px}
-@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.mascot{max-width:220px;order:-1}.how{grid-template-columns:1fr}}
-
-/* report reader */
-#rep{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column}
-.top{display:flex;align-items:center;gap:14px;padding:12px max(4vw,14px);border-bottom:1px solid var(--line)}
-.back{width:48px;height:48px;padding:0;border-radius:50%;background:var(--soft);font-size:22px;flex:none}
-.prog{flex:1;height:14px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--blue);border-radius:9px;transition:width .3s}
-.cnt{color:var(--mute);font-size:16px;white-space:nowrap}
-.newb{background:var(--blue);color:#fff;font-size:15px;padding:8px 16px;min-height:40px}
-.page{flex:1;overflow-y:auto;padding:28px max(5vw,18px) 120px}
-.in{max-width:640px;margin:0 auto}
-.page h2{font-size:clamp(30px,6vw,40px)}
-.foot{position:fixed;bottom:0;inset-inline:0;padding:14px max(5vw,18px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
-.foot button{display:block;width:100%;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;font-size:20px;min-height:60px;border-radius:18px;box-shadow:0 5px 0 #000}
-
-/* lead gate */
-#gate{position:fixed;inset:0;z-index:9;background:rgba(22,20,31,.6);display:grid;place-items:center;padding:16px}
-#gate form{background:#fff;border-radius:26px;padding:26px 22px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-#gate h2{font-size:28px;margin-bottom:4px}#gate p{margin:0 0 16px;color:var(--mute);font-size:16px}
-#gate label{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
-#gate input[type=text],#gate input[type=tel]{width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font:16px Rubik,sans-serif}
-#gate input:focus{border-color:var(--blue);outline:0}
-#gate .ok{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--mute);margin-top:14px}
-#gate .ok input{width:22px;height:22px;flex:none;margin-top:2px}
-#gate button[type=submit]{width:100%;margin-top:18px;background:var(--blue);color:#fff;font-size:19px;min-height:54px;border-radius:16px}
-#gerr{color:#c0123f;font-weight:700;font-size:15px;min-height:1.4em;margin-top:8px}
-
-/* admin */
-#adm{position:fixed;inset:0;z-index:10;background:#f4f5fa;overflow-y:auto}
-#adm .w{max-width:760px;margin:0 auto;padding:20px 16px 60px}
-#adm .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-#adm h2{font-size:30px;margin:0}#adm .bigN{font-family:"Secular One";font-size:40px;color:var(--blue);line-height:1}
-#adm .box{background:#fff;border-radius:22px;padding:18px}
-#adm input{width:100%;min-height:50px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font:16px Rubik,sans-serif}
-#adm .ld{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 0;border-top:1px solid var(--line)}
-#adm .ld b{font-size:18px}#adm .ld a{color:var(--blue);font-weight:700;text-decoration:none;direction:ltr;unicode-bidi:embed}
-#adm .ld small{grid-column:1/-1;color:var(--mute)}
-#aerr{color:#c0123f;font-weight:700;min-height:1.5em;margin-top:8px}
+.wrap{max-width:1100px;margin:0 auto}
+.err{color:#c0123f;font-weight:700;font-size:15px;min-height:1.4em;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
+<!-- ===== landing ===== -->
+<style>
+.hero{background:var(--blue);color:#fff;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,7vw,80px);margin-bottom:.2em}.hero h1 span{color:var(--lime)}
+.lead{font-size:clamp(18px,2vw,22px);max-width:36ch;margin:0 0 8px;font-weight:500}
+.sub{font-size:15px;opacity:.85;max-width:44ch;margin:0 0 22px}
+.cta{background:var(--lime);color:var(--ink);font-size:21px;min-height:60px;padding:12px 30px;box-shadow:0 5px 0 var(--ink)}
+.mascot{width:100%;max-width:380px;justify-self:center}
+.mascot .bob{animation:bob 3s ease-in-out infinite;transform-origin:160px 320px}
+@keyframes bob{50%{transform:rotate(-3deg) translateY(-6px)}}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:clamp(28px,4vw,56px) max(5vw,16px) 0}
+.steps3 div{background:var(--soft);border-radius:22px;padding:18px;display:flex;gap:12px;align-items:center}
+.steps3 b{flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-family:"Secular One";font-size:22px}
+.steps3 span{font-weight:700;font-size:18px;line-height:1.3}
+.up{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.up .wrap{max-width:720px}
+.drop{display:block;position:relative;background:#fff;border:3px dashed var(--ink);border-radius:24px;padding:28px 20px;text-align:center;cursor:pointer;transition:transform .2s}
+.drop:hover,.drop.over{transform:rotate(-1deg) scale(1.01)}
+.drop b{font-family:"Secular One";font-size:24px;display:block}.drop small{color:var(--mute);font-size:14px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+textarea{width:100%;min-height:150px;border-radius:16px;border:2px solid var(--line);padding:12px;font:16px/1.5 Rubik,sans-serif;direction:auto}
+#status{font-weight:700;min-height:1.6em;margin-top:10px}
+.or{text-align:center;color:var(--mute);margin:14px 0 8px;font-size:15px}
+.guide{margin-top:24px}
+.guide details{border-bottom:1px solid var(--line)}
+.guide summary{cursor:pointer;font-weight:700;min-height:52px;display:flex;align-items:center;gap:10px;list-style:none}
+.guide summary::after{content:"+";margin-inline-start:auto;font-size:24px;color:var(--blue)}
+.guide details[open] summary::after{content:"–"}
+.guide ol{margin:0 0 16px;padding-inline-start:22px;font-size:16px;color:#3b3946}
+.priv{background:var(--ink);color:#fff;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.priv h2{color:var(--lime);font-size:30px}.priv p{max-width:70ch;color:#cfcde0;margin:0 0 10px;font-size:16px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.mascot{max-width:210px;order:-1}.steps3{grid-template-columns:1fr}}
+</style>
 <div id="land">
 <header class="hero">
  <div class="wrap">
   <div>
    <h1>מה <span>סקיבידי</span> חושב?</h1>
-   <p class="lead">תן לו את הצ'אט שלכם מוואטסאפ. הוא קורא הכול, עד ההודעה האחרונה, ואומר מה הוא באמת חושב על כל אחד. כולל עליך.</p>
-   <label class="drop" id="drop">
-    <input type="file" id="file" accept=".txt,.zip,text/plain,application/zip">
-    <b>מעלים את הצ'אט</b>
-    <small>קובץ ‎.zip או ‎.txt מ"ייצוא צ'אט" בוואטסאפ, בלי מדיה</small>
-   </label>
-   <details class="paste"><summary>או להדביק טקסט של צ'אט</summary>
-    <textarea id="pasted" placeholder="[12/03/2026, 21:04:11] נועה: מי בא מחר?"></textarea>
-    <div class="row"><button class="dark" id="goPaste">סקיבידי, תקרא</button></div>
-   </details>
-   <div class="row"><button class="ghost" id="demo">לנסות עם צ'אט לדוגמה</button></div>
-   <div id="status" role="status"></div>
+   <p class="lead">מעלים שיחה, וסקיבידי מגלה מה באמת קורה ביניכם בצ'אט. מי יוזם, מי נעלם, ומי צוחק הכי הרבה.</p>
+   <p class="sub">ניתוח טקסט מבוסס AI, בשביל הצחוק וההשתקפות. לא ייעוץ מקצועי ולא קריאת מחשבות.</p>
+   <button class="cta" id="start">התחל ניתוח שיחה ←</button>
   </div>
   <svg class="mascot" viewBox="0 0 320 360" role="img" aria-label="סקיבידי: יצור עגול עם אוזניות, גבה מורמת וטלפון ביד">
    <ellipse cx="160" cy="345" rx="105" ry="12" fill="#16141f" opacity=".25"/>
@@ -121,52 +92,204 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--i
   </svg>
  </div>
 </header>
-<section class="how">
- <div><h3>פותחים את הצ'אט</h3><p>קבוצה או צ'אט פרטי. לוחצים על השם למעלה.</p></div>
- <div><h3>"ייצוא צ'אט"</h3><p>באייפון: גוללים למטה. באנדרואיד: ⋮ ← עוד. בוחרים "ללא מדיה".</p></div>
- <div><h3>שומרים ומעלים</h3><p>שומרים ב"קבצים" ומעלים כאן את ה-zip. זהו.</p></div>
+<section class="steps3 wrap" aria-label="איך זה עובד">
+ <div><b>1</b><span>מעלים צ'אט</span></div>
+ <div><b>2</b><span>בוחרים את הצד שלך</span></div>
+ <div><b>3</b><span>מקבלים דוח מפורט</span></div>
 </section>
-<section class="priv"><div>
- <h2>ומה עם הפרטיות?</h2>
- <p>הקובץ נקרא ונספר בדפדפן שלך. השם והטלפון שתשאירו נשמרים אצל מנהל האתר. כדי לכתוב את הדוח, קטע מהצ'אט נשלח ל-Gemini של גוגל לניתוח. אנחנו לא שומרים אותו, אבל במסלול החינמי גוגל עשויה להשתמש בו לשיפור המוצרים שלה.</p>
- <p>תעלו רק צ'אטים שאתם חלק מהם, ותחשבו פעמיים לפני ששולחים רוסט למי שעלול להיפגע.</p>
+<section class="up" id="upload">
+ <div class="wrap">
+  <h2 style="font-size:32px">מעלים את השיחה</h2>
+  <label class="drop" id="drop">
+   <input type="file" id="file" accept=".txt,.zip,text/plain,application/zip">
+   <b>גוררים לכאן קובץ, או לוחצים לבחירה</b>
+   <small>קובץ ‎.zip או ‎.txt מ"ייצוא צ'אט" בוואטסאפ</small>
+  </label>
+  <div class="or">או מדביקים את השיחה (אינסטגרם, iMessage, טלגרם, מסנג'ר…)</div>
+  <textarea id="pasted" placeholder="נועה: מי בא מחר?&#10;אורי: אני!!!" aria-label="הדבקת שיחה"></textarea>
+  <div class="row"><button class="dark" id="goPaste">המשך עם הטקסט</button><button class="ghost" id="demo" style="color:var(--blue)">לנסות עם צ'אט לדוגמה</button></div>
+  <div id="status" role="status"></div>
+  <div class="guide">
+   <h3 style="font-size:24px">איך מייצאים צ'אט?</h3>
+   <details><summary>וואטסאפ באייפון</summary><ol><li>פותחים את הצ'אט ולוחצים על השם למעלה.</li><li>גוללים למטה ← <b>ייצוא צ'אט</b> ← <b>ללא מדיה</b>.</li><li>בוחרים <b>שמירה בקבצים</b>, ומעלים כאן את ה-zip.</li></ol></details>
+   <details><summary>וואטסאפ באנדרואיד</summary><ol><li>פותחים את הצ'אט ← ⋮ למעלה ← <b>עוד</b> ← <b>ייצוא צ'אט</b>.</li><li>בוחרים <b>ללא מדיה</b> ושומרים לקבצים או לדרייב.</li><li>מעלים כאן את קובץ ה-txt.</li></ol></details>
+   <details><summary>אינסטגרם</summary><ol><li>פותחים את השיחה, לוחצים לחיצה ארוכה על הודעה ← <b>העתק</b> (אפשר כמה פעמים).</li><li>מדביקים כאן, כל הודעה בשורה: <b>שם: הודעה</b>.</li><li>לשיחות ארוכות: הגדרות ← מרכז חשבונות ← הורדת המידע שלך, ומדביקים מתוך הקובץ.</li></ol></details>
+   <details><summary>iMessage</summary><ol><li>במק: פותחים את השיחה בהודעות, מסמנים הכול (⌘A) ומעתיקים.</li><li>באייפון: לחיצה ארוכה על הודעה ← <b>עוד</b> ← מסמנים הודעות ← מעתיקים.</li><li>מדביקים כאן.</li></ol></details>
+   <details><summary>טלגרם</summary><ol><li>בטלגרם למחשב: ⋮ בשיחה ← <b>Export chat history</b> ← פורמט טקסט/HTML.</li><li>פותחים את הקובץ, מעתיקים ומדביקים כאן.</li><li>מהטלפון: מסמנים הודעות ← העתק ← מדביקים.</li></ol></details>
+   <details><summary>מסנג'ר</summary><ol><li>לחיצה ארוכה על הודעות ← <b>העתק</b>, או מהמחשב מסמנים ומעתיקים.</li><li>מדביקים כאן, כל הודעה בשורה: <b>שם: הודעה</b>.</li></ol></details>
+  </div>
+ </div>
+</section>
+<section class="priv"><div class="wrap">
+ <h2>פרטיות, בקצרה</h2>
+ <p>האתר לא מתחבר לחשבונות שלכם. הוא מנתח רק את הטקסט שהעליתם. הקובץ נקרא ונספר בדפדפן, ולצורך הדוח קטע מהשיחה נשלח ל-Gemini של גוגל. אנחנו לא שומרים את השיחה. במסלול החינמי גוגל עשויה להשתמש בטקסט לשיפור המוצרים שלה.</p>
+ <p>הדוח פרטי כברירת מחדל ונמחק כשסוגרים את הדף. קישור שיתוף נוצר רק אם לוחצים על זה במפורש, ואפשר למחוק אותו. השם והטלפון שמשאירים לפני הדוח נשמרים אצל מנהל האתר.</p>
+ <p>תעלו רק שיחות שאתם חלק מהן, ותחשבו פעמיים לפני ששולחים רוסט למי שעלול להיפגע.</p>
 </div></section>
 </div>
 
+<!-- ===== setup: who are you ===== -->
 <style>
-.cover{text-align:center;padding-top:6vh}.cover .big{font-family:"Secular One";font-size:clamp(64px,16vw,110px);line-height:1;color:var(--blue)}
-.cover p{font-size:20px;color:var(--mute)}
+.screen{position:fixed;inset:0;z-index:6;background:var(--bg);overflow-y:auto;padding:24px max(5vw,18px) 60px}
+.screen .in{max-width:560px;margin:0 auto}
+.found{background:var(--mint);color:var(--mintI);border-radius:22px;padding:16px 20px;margin-bottom:22px;font-size:17px}
+.found b{font-family:"Secular One";font-weight:400;font-size:22px}
+.field{margin-bottom:22px}.field>label,.field>.lbl{display:block;font-weight:700;font-size:19px;margin-bottom:8px}
+select{width:100%;border-radius:16px;border:2px solid var(--line);background:#fff;padding:10px 14px;font-weight:500;min-height:54px;appearance:auto}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{border:2px solid var(--line);border-radius:20px;padding:14px;text-align:right;background:#fff;font-weight:500;min-height:auto;display:block;width:100%}
+.mode b{display:block;font-size:19px;font-family:"Secular One";font-weight:400}.mode small{color:var(--mute);font-size:14px}
+.mode[aria-pressed=true]{border-color:var(--blue);background:#eef2ff}
+.go{width:100%;min-height:62px;font-size:21px;border-radius:18px;box-shadow:0 5px 0 #000}
+</style>
+<div id="setup" class="screen hide" role="dialog" aria-labelledby="st">
+ <div class="in">
+  <button class="ghost" id="sback" style="color:var(--mute);border-color:var(--line);margin-bottom:16px">→ חזרה</button>
+  <h2 id="st" style="font-size:34px">מי אתה בשיחה?</h2>
+  <div class="found" id="found"></div>
+  <div class="field"><label for="me">אני בשיחה הוא/היא:</label><select id="me"></select></div>
+  <div class="field"><label for="them">ומול מי אנחנו בוחנים?</label><select id="them"></select></div>
+  <div class="field"><span class="lbl">איזה דוח?</span>
+   <div class="modes">
+    <button type="button" class="mode" data-mode="normal" aria-pressed="true"><b>😂 רגיל</b><small>רוסט, מילון, פרסים</small></button>
+    <button type="button" class="mode" data-mode="crush" aria-pressed="false"><b>💘 מצב קראש</b><small>הוא/היא בעניין?</small></button>
+   </div>
+  </div>
+  <div class="err" id="serr" role="alert"></div>
+  <button class="blue go" id="gen">הפק ניתוח ←</button>
+ </div>
+</div>
+
+<!-- ===== lead gate ===== -->
+<style>
+#gate{position:fixed;inset:0;z-index:9;background:rgba(22,20,31,.6);display:grid;place-items:center;padding:16px}
+#gate form{background:#fff;border-radius:26px;padding:26px 22px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#gate h2{font-size:28px;margin-bottom:4px}#gate p{margin:0 0 16px;color:var(--mute);font-size:16px}
+#gate label{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+#gate input[type=text],#gate input[type=tel]{width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font:16px Rubik,sans-serif}
+#gate input:focus{border-color:var(--blue);outline:0}
+#gate .ok{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--mute);margin-top:14px}
+#gate .ok input{width:22px;height:22px;flex:none;margin-top:2px}
+#gate button[type=submit]{width:100%;margin-top:18px;font-size:19px;min-height:54px;border-radius:16px}
+</style>
+<div id="gate" class="hide" role="dialog" aria-labelledby="gt">
+ <form id="gform" novalidate>
+  <h2 id="gt">רגע לפני הדוח 👀</h2>
+  <p>תשאיר פרטים, וסקיבידי מתחיל לכתוב.</p>
+  <label for="fn">שם פרטי</label><input type="text" id="fn" autocomplete="given-name" maxlength="60">
+  <label for="ln">שם משפחה</label><input type="text" id="ln" autocomplete="family-name" maxlength="60">
+  <label for="ph">מספר טלפון</label><input type="tel" id="ph" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="050-0000000">
+  <label class="ok"><input type="checkbox" id="agree"><span>אני מסכים/ה שהשם והטלפון שלי יישמרו אצל מנהל האתר וייתכן שייצרו איתי קשר.</span></label>
+  <div class="err" id="gerr" role="alert"></div>
+  <button type="submit" class="blue" id="gsub">לדוח שלי ←</button>
+  <button type="button" class="ghost" id="gcancel" style="width:100%;margin-top:8px;color:var(--mute)">ביטול</button>
+ </form>
+</div>
+
+<!-- ===== loading ===== -->
+<style>
+#load .in{text-align:center;padding-top:6vh}
+#load svg{width:170px;height:auto}
+.lbar{height:12px;background:var(--line);border-radius:9px;overflow:hidden;margin:22px 0}.lbar i{display:block;height:100%;width:3%;background:var(--blue);border-radius:9px;transition:width .8s}
+.stages{list-style:none;padding:0;margin:0 auto;max-width:360px;text-align:right}
+.stages li{padding:8px 0;font-size:18px;color:var(--mute);display:flex;gap:10px;align-items:center}
+.stages li::before{content:"○";width:24px;text-align:center;color:var(--line)}
+.stages li.now{color:var(--ink);font-weight:700}.stages li.now::before{content:"●";color:var(--blue);animation:pulse 1s infinite}
+.stages li.done::before{content:"✓";color:#18a06a}
+@keyframes pulse{50%{opacity:.3}}
+</style>
+<div id="load" class="screen hide" role="status" aria-live="polite">
+ <div class="in">
+  <div id="lmascot"></div>
+  <h2 style="font-size:30px">סקיבידי קורא…</h2>
+  <div class="lbar"><i id="lbar"></i></div>
+  <ul class="stages" id="stages"></ul>
+  <div id="lerr" class="hide"><p class="err" id="lmsg"></p><p class="note" id="ltech" style="direction:ltr;text-align:left;overflow-wrap:anywhere"></p>
+   <div class="row" style="justify-content:center"><button class="blue" id="lretry">לנסות שוב</button><button class="ghost" id="lnums">להראות רק מספרים</button></div></div>
+ </div>
+</div>
+
+<!-- ===== report reader ===== -->
+<style>
+#rep{position:fixed;inset:0;background:var(--bg);z-index:7;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);border-bottom:1px solid var(--line)}
+.back{width:46px;height:46px;padding:0;border-radius:50%;background:var(--soft);font-size:22px;flex:none;min-height:46px}
+.prog{flex:1;height:12px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--blue);border-radius:9px;transition:width .3s}
+.cnt{color:var(--mute);font-size:15px;white-space:nowrap}
+.newb{background:var(--blue);color:#fff;font-size:15px;padding:8px 14px;min-height:40px}
+.page{flex:1;overflow-y:auto;padding:26px max(5vw,18px) 130px}
+.pin{max-width:640px;margin:0 auto}
+.page h2{font-size:clamp(30px,6vw,40px)}
+.foot{position:fixed;bottom:0;inset-inline:0;z-index:8;padding:14px max(5vw,18px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.foot button{display:block;width:100%;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;font-size:20px;min-height:60px;border-radius:18px;box-shadow:0 5px 0 #000}
+.cover{text-align:center;padding-top:3vh}
+.ring{width:170px;height:170px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) calc(var(--v)*1%),var(--line) 0)}
+.ring div{width:136px;height:136px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:"Secular One";font-size:44px;line-height:1}
+.ring small{display:block;font-family:Rubik;font-size:14px;color:var(--mute)}
+.pill{display:inline-block;background:var(--lime);border-radius:999px;padding:4px 16px;font-weight:700;margin-bottom:14px}
+.bl{font-size:21px;line-height:1.6;text-align:right;background:var(--soft);border-radius:22px;padding:18px 20px}
 .tile{border-radius:28px;padding:22px 24px;margin-bottom:16px}
 .tile h3{font-size:24px;margin-bottom:8px}
-.tile .num{font-family:Rubik;font-weight:800;font-size:clamp(52px,12vw,72px);line-height:1;font-variant-numeric:tabular-nums}
-.tile .u{font-weight:500;font-size:20px;margin-inline-start:8px;opacity:.7}
-.tile .sub{opacity:.75;font-size:17px;margin-top:6px}
-.peach{background:var(--peach);color:var(--peachI)}.mint{background:var(--mint);color:var(--mintI)}.rose{background:var(--rose);color:var(--roseI)}.sun{background:var(--sun);color:var(--sunI)}
+.num{font-family:Rubik;font-weight:800;font-size:clamp(50px,12vw,70px);line-height:1;font-variant-numeric:tabular-nums}
+.u{font-weight:500;font-size:19px;margin-inline-start:8px;opacity:.7}
+.tile .sub2{opacity:.75;font-size:17px;margin-top:6px}
+.peach{background:var(--peach);color:var(--peachI)}.mint{background:var(--mint);color:var(--mintI)}.rose{background:var(--rose);color:var(--roseI)}.sun{background:var(--sun);color:var(--sunI)}.sky{background:var(--sky);color:var(--skyI)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.two .tile{margin:0 0 16px}
-.hours{display:flex;align-items:flex-end;gap:3px;height:150px;margin:14px 0 4px}
+.hours{display:flex;align-items:flex-end;gap:3px;height:140px;margin:14px 0 4px}
 .hours i{flex:1;background:currentColor;opacity:.3;border-radius:5px 5px 2px 2px;min-height:5px}.hours i.hot{opacity:1}
 .axis{display:flex;justify-content:space-between;font-size:14px;font-weight:700;opacity:.7}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px 22px;margin-top:8px}
-.who{font-weight:700;font-size:19px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.who i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,0,0,.25);flex:none}
-.laugh{font-weight:800;font-size:clamp(24px,6vw,34px);line-height:1.15;overflow-wrap:anywhere}
-.list{list-style:none;margin:0;padding:0;font-size:22px;font-weight:500;line-height:1.7}
-.emo{font-size:36px;line-height:1.4}
+.vs{display:grid;gap:14px}
+.vsr .lab{font-weight:700;font-size:16px;margin-bottom:4px;display:flex;justify-content:space-between;gap:10px}
+.vsr .lab span{color:var(--mute);font-weight:500;font-size:14px}
+.vsb{display:flex;height:34px;border-radius:12px;overflow:hidden;font-weight:800;font-size:15px}
+.vsb i{display:flex;align-items:center;padding:0 10px;font-style:normal;white-space:nowrap;min-width:max-content}
+.vsb .a{background:var(--blue);color:#fff}.vsb .b{background:var(--hot);color:#fff;justify-content:flex-end;flex:1}
+.legend{display:flex;justify-content:space-between;font-weight:700;margin-bottom:10px}
+.legend .a{color:var(--blue)}.legend .b{color:var(--hot)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px 22px;margin-top:8px}
+.who{font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.who i{width:14px;height:14px;border-radius:50%;flex:none}
+.laugh{font-weight:800;font-size:clamp(22px,6vw,32px);line-height:1.15;overflow-wrap:anywhere}
+.list{list-style:none;margin:0;padding:0;font-size:21px;font-weight:500;line-height:1.7}
+.emo{font-size:34px;line-height:1.4}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 3.5em;gap:4px 10px;align-items:center;margin-bottom:12px}
+.pair .nm{font-weight:700}.pair .bar{grid-column:1/-1;height:12px;background:var(--line);border-radius:9px;overflow:hidden}.pair .bar i{display:block;height:100%;background:var(--blue)}
+.pair .c{text-align:left;font-weight:700;font-variant-numeric:tabular-nums}
+.bff{list-style:none;padding:0;margin:0}.bff li{padding:10px 0;border-top:1px solid var(--line);font-size:17px}
 .prose p{margin:0 0 1.1em}.prose b{font-weight:800}
-.sect{text-align:center;margin:36px 0 18px}.sect .ic{display:inline-grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12);font-size:36px;margin-bottom:14px}
+.sect{text-align:center;margin:28px 0 16px}.sect .ic{display:inline-grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12);font-size:34px;margin-bottom:12px}
 .sect h2{color:#4a4855}
-.bub{background:var(--bub);border-radius:16px 16px 4px 16px;padding:12px 16px 10px;margin:14px 0 18px;margin-inline-start:auto;max-width:88%;width:fit-content;box-shadow:0 1px 2px rgba(0,0,0,.12);font-size:19px;line-height:1.5}
+.bub{background:var(--bub);border-radius:16px 4px 16px 16px;padding:12px 16px 8px;margin:12px 0 16px;margin-inline-end:auto;max-width:88%;width:fit-content;box-shadow:0 1px 2px rgba(0,0,0,.12);font-size:18px;line-height:1.5}
 .bub small{display:block;font-size:13px;color:#2a7d4f;font-weight:700;margin-bottom:2px}
 .bub::after{content:"✓✓";display:block;font-size:11px;color:#34b7f1;text-align:left;letter-spacing:-2px}
-.dict li{margin-bottom:22px}.dict{padding-inline-start:22px}
-.file{border-top:1px solid var(--line);padding-top:22px;margin-top:22px}
-.file h3{font-size:25px;margin-bottom:4px}.file .tt{color:var(--blue);font-weight:700;margin-bottom:10px}
-.wait{display:flex;gap:14px;align-items:center;justify-content:center;font-weight:700;font-size:19px;padding:60px 0;text-align:center}
-.dots i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blue);margin:0 3px;animation:d 1s infinite}
-.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
-@keyframes d{50%{transform:translateY(-8px)}}
-.final{background:var(--lime);border-radius:28px;padding:24px;font-size:20px;margin-top:26px}
-@media(max-width:420px){.two{grid-template-columns:1fr}}
+.card{border:2px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.card h3{font-size:21px;margin-bottom:4px}.card .when{color:var(--blue);font-weight:700;font-size:14px}
+.alt{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:16px;margin-top:8px}
+.alt b{color:var(--mute)}
+.dict{padding-inline-start:22px}.dict li{margin-bottom:22px}
+.lineup{list-style:none;padding:0;margin:0 0 24px;border:2px solid var(--line);border-radius:22px;overflow:hidden}
+.lineup li{border-top:1px solid var(--line)}.lineup li:first-child{border-top:0}
+.lineup button{all:unset;box-sizing:border-box;display:flex;gap:10px;width:100%;padding:14px 18px;cursor:pointer;font-size:17px;line-height:1.4;min-height:48px;align-items:center}
+.lineup button::after{content:"‹";margin-inline-start:auto;color:var(--mute);font-size:22px}
+.lineup button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.lineup .t{color:var(--mute)}
+.file{border-top:1px solid var(--line);padding-top:20px;margin-top:20px;scroll-margin-top:20px}
+.file h3{font-size:24px;margin-bottom:2px}.file .tt{color:var(--blue);font-weight:700;margin-bottom:8px}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.aw{background:var(--ink);color:#fff;border-radius:22px;padding:18px}.aw .e{font-size:34px}.aw b{color:var(--lime);font-family:"Secular One";font-weight:400;font-size:20px;display:block}
+.aw em{font-style:normal;font-weight:800;font-size:19px}.aw span{display:block;color:#cfcde0;font-size:15px}
+.crushring{--c:var(--hot)}.crushring.ring{background:conic-gradient(var(--hot) calc(var(--v)*1%),var(--line) 0)}
+.signs{list-style:none;padding:0}.signs li{padding:8px 0;border-top:1px solid var(--line);font-size:17px}
+.final{background:var(--lime);border-radius:28px;padding:22px;font-size:19px;margin:10px 0 24px}
+.askbox{border:2px solid var(--line);border-radius:22px;padding:16px;margin-bottom:20px}
+.askbox .msgs{display:grid;gap:10px;margin-bottom:12px}
+.qa{border-radius:16px;padding:10px 14px;font-size:17px;max-width:90%}
+.qa.q{background:var(--blue);color:#fff;justify-self:start}.qa.a{background:var(--soft);justify-self:end}
+.askrow{display:flex;gap:8px}.askrow input{flex:1;min-height:50px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font:16px Rubik,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.chips button{background:var(--soft);font-weight:500;font-size:15px;min-height:40px;padding:6px 14px}
+.share{background:var(--soft);border-radius:22px;padding:18px;margin-bottom:16px}
+.share input{width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;font:15px Rubik,sans-serif;direction:ltr}
+@media(max-width:420px){.two,.modes{grid-template-columns:1fr}}
 </style>
 <div id="rep" class="hide" role="dialog" aria-label="הדוח של סקיבידי">
  <div class="top">
@@ -175,35 +298,33 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--i
   <span class="cnt" id="cnt"></span>
   <button class="newb" id="again2">+ צ'אט נוסף</button>
  </div>
- <div class="page" id="page"><div class="in" id="pin"></div></div>
+ <div class="page" id="page"><div class="pin" id="pin"></div></div>
  <div class="foot"><button id="next">המשך ←</button></div>
 </div>
 
+<!-- ===== admin ===== -->
+<style>
+#adm{position:fixed;inset:0;z-index:10;background:#f4f5fa;overflow-y:auto}
+#adm .w{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+#adm .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+#adm h2{font-size:30px;margin:0}#adm .bigN{font-family:"Secular One";font-size:40px;color:var(--blue);line-height:1}
+#adm .box{background:#fff;border-radius:22px;padding:18px}
+#adm input{width:100%;min-height:50px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font:16px Rubik,sans-serif}
+#adm .ld{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 0;border-top:1px solid var(--line)}
+#adm .ld b{font-size:18px}#adm .ld a{color:var(--blue);font-weight:700;text-decoration:none;direction:ltr;unicode-bidi:embed}
+#adm .ld small{grid-column:1/-1;color:var(--mute)}
+</style>
 <div id="adm" class="hide" role="dialog" aria-label="ניהול">
  <div class="w">
-  <div class="hd"><h2>🔒 ניהול</h2><button class="ghost" id="aclose" style="color:var(--ink)">סגירה</button></div>
+  <div class="hd"><h2>🔒 ניהול</h2><button class="ghost" id="aclose">סגירה</button></div>
   <form id="alog" class="box"><input type="password" id="apw" placeholder="סיסמה" aria-label="סיסמה" autocomplete="current-password">
-   <button class="dark" style="width:100%;margin-top:12px">כניסה</button><div id="aerr" role="alert"></div></form>
+   <button class="dark" style="width:100%;margin-top:12px">כניסה</button><div class="err" id="aerr" role="alert"></div></form>
   <div id="adata" class="hide">
    <div class="hd"><div><span class="bigN" id="an">0</span> השאירו פרטים</div>
-    <div style="display:flex;gap:8px"><button class="dark" id="acopy" style="font-size:15px">העתקה</button><button class="dark" id="aref" style="background:var(--blue);font-size:15px">רענון</button></div></div>
+    <div style="display:flex;gap:8px"><button class="dark" id="acopy" style="font-size:15px">העתקה</button><button class="blue" id="aref" style="font-size:15px">רענון</button></div></div>
    <div class="box"><input id="aq" placeholder="חיפוש לפי שם או טלפון" aria-label="חיפוש"><div id="alist"></div><div id="acp" class="note"></div></div>
   </div>
  </div>
-</div>
-
-<div id="gate" class="hide" role="dialog" aria-labelledby="gt">
- <form id="gform" novalidate>
-  <h2 id="gt">רגע לפני הדוח 👀</h2>
-  <p>סקיבידי כבר קרא <b id="gcount"></b> הודעות. תשאיר פרטים והדוח נפתח.</p>
-  <label for="fn">שם פרטי</label><input type="text" id="fn" autocomplete="given-name" maxlength="60" required>
-  <label for="ln">שם משפחה</label><input type="text" id="ln" autocomplete="family-name" maxlength="60" required>
-  <label for="ph">מספר טלפון</label><input type="tel" id="ph" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="050-0000000" required>
-  <label class="ok"><input type="checkbox" id="agree" required><span>אני מסכים/ה שהשם והטלפון שלי יישמרו אצל מנהל האתר וייתכן שייצרו איתי קשר.</span></label>
-  <div id="gerr" role="alert"></div>
-  <button type="submit" id="gsub">לדוח שלי ←</button>
-  <button type="button" class="ghost" id="gcancel" style="width:100%;margin-top:8px;color:var(--mute)">ביטול</button>
- </form>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -214,9 +335,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const paras=s=>String(s||'').split(/\n+/).filter(Boolean).map(p=>`<p>${md(p)}</p>`).join('');
 const fmt=n=>Number(n).toLocaleString('he-IL');
-const status=t=>{$('#status').textContent=t};
-const COL=['#f29ad8','#f5c518','#6fd3b0','#7ea6ff','#ff9a62','#b48cff','#ff6b8b','#9bd65a'];
+const arr=x=>Array.isArray(x)?x:[];
+const pct=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
+const status=(t,bad)=>{const s=$('#status');s.textContent=t;s.style.color=bad?'#c0123f':'var(--blue)'};
+const SB='https://xfogtiqrrdbpsfqvkmqy.supabase.co',SBK='sb_publishable_7Q6kErmXqKgA1GHib6yILw_rhZ1OW9I';
+const sbh={apikey:SBK,'content-type':'application/json'};
+const COL=['#2f5bff','#ff4d6d','#18a06a','#f5a524','#b48cff','#ff8a3d','#16b6c9','#9bd65a'];
 const MONTHS=['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'];
+const ALL='__all__';
 
 const DEMO=`[02/11/2026, 20:01:12] נועה: מי בא מחר לחומוס?
 [02/11/2026, 20:01:40] אורי: אני!!! 🔥🔥
@@ -251,53 +377,70 @@ const DEMO=`[02/11/2026, 20:01:12] נועה: מי בא מחר לחומוס?
 [07/11/2026, 21:02:10] שירה: מתגעגעת כבר ❤️
 [07/11/2026, 21:03:00] אורי: חחחחחח מה קרה לך`;
 
-const clean=s=>s.replace(/[‎‏‪-‮⁦-⁩﻿]/g,'');
+/* ---------- parsing ---------- */
+const clean=s=>s.replace(/[‎‏‪-‮⁦-⁩﻿ ]/g,m=>m===' '?' ':'');
 const RX=[/^\[(\d{1,2})[./-](\d{1,2})[./-](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp]\.?[Mm]\.?)?\]\s*([^:]{1,60}):\s?([\s\S]*)$/,
  /^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp]\.?[Mm]\.?)?\s*[-–]\s*([^:]{1,60}):\s?([\s\S]*)$/];
+const PLAIN=/^([^:\n\[\]]{1,40}?):\s+(.+)$/;
 const MEDIA=/(omitted|הושמט|הושמטה|<מדיה|<Media|image absent|attached:)/i;
 const VOICE=/(audio omitted|אודיו הושמט|שמע הושמט|הודעה קולית|\.opus|PTT-)/i;
-const STOP=new Set('את של על זה זו אני לא כן מה הוא היא אתה עם גם יש אין רק כל אם או אז כי לי לך לו לה שלי שלך שלו אבל היה הם הן זאת פה שם עוד מי איך למה כמו אוקיי טוב הכל הכול היום עכשיו אנחנו אתם להם לנו שזה ממש סתם יותר אחד אחת בסדר כבר שאני אותו אותי איתי הזה הזאת אותך איתך מאוד אולי צריך רוצה יודע יודעת בא באה אצל כאן שאתה שהוא בוא תגיד אמרתי עשיתי לעשות יהיה היתה הייתי אחרי לפני ככה כזה כזאת שלא מהמ ואני וזה deleted message null the and you'
-.split(' '));
+const SYS=/(end-to-end|מוצפנות מקצה|created group|יצר\/ה את הקבוצה|הצטרף|הצטרפה|added|removed|left$|changed the|שינה את|שינתה את|מחק\/ה|This message was deleted|ההודעה נמחקה)/i;
+const STOP=new Set('את של על זה זו אני לא כן מה הוא היא אתה עם גם יש אין רק כל אם או אז כי לי לך לו לה שלי שלך שלו אבל היה הם הן זאת פה שם עוד מי איך למה כמו אוקיי טוב הכל הכול היום עכשיו אנחנו אתם להם לנו שזה ממש סתם יותר אחד אחת בסדר כבר שאני אותו אותי איתי הזה הזאת אותך איתך מאוד אולי צריך רוצה יודע יודעת בא באה אצל כאן שאתה שהוא בוא תגיד אמרתי עשיתי לעשות יהיה היתה הייתי אחרי לפני ככה כזה כזאת שלא ואני וזה deleted message null the and you'.split(' '));
 
 function parse(txt){
- const out=[];
- for(const line of clean(txt).split(/\r?\n/)){
+ const lines=clean(txt).split(/\r?\n/),out=[];
+ for(const line of lines){
   let m=null;for(const r of RX){m=line.match(r);if(m)break}
-  if(m){
-   let [,d,mo,y,h,mi,ap,name,body]=m;y=+y<100?2000+ +y:+y;h=+h;
+  if(m){let [,d,mo,y,h,mi,ap,name,body]=m;y=+y<100?2000+ +y:+y;h=+h;
    if(ap&&/p/i.test(ap)&&h<12)h+=12;if(ap&&/a/i.test(ap)&&h==12)h=0;
-   out.push({t:new Date(y,+mo-1,+d,h,+mi),who:name.trim(),body:body.trim(),media:MEDIA.test(body),voice:VOICE.test(body)});
-  }else if(out.length&&line.trim())out[out.length-1].body+='\n'+line;
+   out.push({t:new Date(y,+mo-1,+d,h,+mi),who:name.trim(),body:body.trim()})}
+  else if(out.length&&line.trim())out[out.length-1].body+='\n'+line;
  }
- return out.filter(x=>x.who&&!isNaN(x.t)&&!/(end-to-end|מוצפנות מקצה|created group|יצר\/ה את הקבוצה|הצטרף|added|removed|left$)/i.test(x.body));
+ let noTime=false,res=out;
+ if(out.length<5){ /* plain "name: message" paste */
+  noTime=true;res=[];const base=new Date(2026,0,1,12,0);
+  for(const line of lines){const p=line.trim().match(PLAIN);
+   if(p)res.push({t:new Date(base.getTime()+res.length*60000),who:p[1].trim(),body:p[2].trim()});
+   else if(res.length&&line.trim())res[res.length-1].body+='\n'+line.trim()}
+ }
+ res=res.filter(x=>x.who&&!isNaN(x.t)&&!SYS.test(x.body)).map(x=>({...x,media:MEDIA.test(x.body),voice:VOICE.test(x.body)}));
+ return{msgs:res,noTime};
 }
 
+/* ---------- stats ---------- */
 const dkey=d=>`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-function stats(msgs){
- const P={},hours=Array(24).fill(0),perDay={};let maxGap=0,prev=null,recLaugh={n:0,who:''};
+const dstr=d=>`${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+function stats(msgs,noTime){
+ const P={},hours=Array(24).fill(0),perDay={},pairs={};let maxGap=0,prev=null,rec={n:0,who:''};
  for(const m of msgs){
-  const p=P[m.who]??={n:0,words:{},emo:{},voice:0,laughN:0,laughCh:0};
+  const p=P[m.who]??={n:0,words:{},emo:{},voice:0,laughN:0,laughCh:0,wc:0,tm:0,starts:0,rep:[]};
   p.n++;hours[m.t.getHours()]++;const k=dkey(m.t);perDay[k]=(perDay[k]||0)+1;
   if(m.voice)p.voice++;
-  if(!m.media){
+  if(!m.media){p.tm++;
    for(const e of m.body.match(/\p{Extended_Pictographic}/gu)||[])p.emo[e]=(p.emo[e]||0)+1;
-   for(const l of m.body.match(/[חה]{3,}/g)||[]){const c=(l.match(/ח/g)||[]).length;if(c<3)continue;p.laughN++;p.laughCh+=c;if(c>recLaugh.n)recLaugh={n:c,who:m.who}}
-   for(let w of m.body.toLowerCase().split(/[^\p{L}\p{N}']+/u)){w=w.replace(/^['"]+|['"]+$/g,'');if(w.length<3||STOP.has(w)||/^[חה]+$/.test(w)||/^\d+$/.test(w))continue;p.words[w]=(p.words[w]||0)+1}
+   for(const l of m.body.match(/[חה]{3,}/g)||[]){const c=(l.match(/ח/g)||[]).length;if(c<3)continue;p.laughN++;p.laughCh+=c;if(c>rec.n)rec={n:c,who:m.who}}
+   const ws=m.body.toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(Boolean);p.wc+=ws.length;
+   for(let w of ws){w=w.replace(/^['"]+|['"]+$/g,'');if(w.length<3||STOP.has(w)||/^[חה]+$/.test(w)||/^\d+$/.test(w))continue;p.words[w]=(p.words[w]||0)+1}
   }
-  if(prev)maxGap=Math.max(maxGap,(m.t-prev.t)/864e5);prev=m;
+  const gap=prev?(m.t-prev.t):Infinity;
+  if(!prev||gap>4*3600e3)p.starts++;
+  else if(prev.who!==m.who){if(!noTime)p.rep.push(gap/60000);if(gap<30*60e3){const key=[prev.who,m.who].sort().join('|');pairs[key]=(pairs[key]||0)+1}}
+  if(prev)maxGap=Math.max(maxGap,gap/864e5);prev=m;
  }
  const first=new Date(msgs[0].t.getFullYear(),msgs[0].t.getMonth(),msgs[0].t.getDate()),last=msgs.at(-1).t;
  let run=0,best=0;for(const d=new Date(first);d<=last;d.setDate(d.getDate()+1)){if(perDay[dkey(d)]){run++;best=Math.max(best,run)}else run=0}
  const peak=Object.entries(perDay).sort((a,b)=>b[1]-a[1])[0];const [py,pm,pd]=peak[0].split('-').map(Number);
  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
- const people=Object.entries(P).map(([name,p],i)=>({name,col:COL[i%8],n:p.n,voice:p.voice,laughN:p.laughN,laughAvg:p.laughN?Math.round(p.laughCh/p.laughN):0,laughTot:p.laughCh,words:top(p.words),emo:top(p.emo)})).sort((a,b)=>b.n-a.n);
+ const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
+ const people=Object.entries(P).map(([name,p])=>({name,n:p.n,voice:p.voice,laughN:p.laughN,laughAvg:p.laughN?Math.round(p.laughCh/p.laughN):0,laughTot:p.laughCh,
+  words:top(p.words),emo:top(p.emo),starts:p.starts,rep:med(p.rep),wpm:p.tm?Math.round(p.wc/p.tm*10)/10:0})).sort((a,b)=>b.n-a.n);
  people.forEach((p,i)=>p.col=COL[i%8]);
+ const pairList=Object.entries(pairs).map(([k,c])=>{const [a,b]=k.split('|');return{a,b,c}}).sort((x,y)=>y.c-x.c);
  const late=hours.slice(22).reduce((a,b)=>a+b,0)+hours.slice(0,4).reduce((a,b)=>a+b,0);
- return{people,hours,total:msgs.length,streak:best,silence:Math.floor(maxGap),peakN:peak[1],peakDate:`${pd} ${MONTHS[pm]} ${py}`,
-  peakHour:hours.indexOf(Math.max(...hours)),latePct:Math.round(late/msgs.length*100),rec:recLaugh,voiceTot:people.reduce((a,p)=>a+p.voice,0),
-  days:Math.round((last-first)/864e5)+1};
+ return{people,hours,pairs:pairList,noTime,total:msgs.length,streak:best,silence:Math.floor(maxGap),peakN:peak[1],peakDate:`${pd} ${MONTHS[pm]} ${py}`,
+  peakHour:hours.indexOf(Math.max(...hours)),latePct:Math.round(late/msgs.length*100),rec,voiceTot:people.reduce((a,p)=>a+p.voice,0),
+  days:Math.round((last-first)/864e5)+1,from:dstr(msgs[0].t),to:dstr(last)};
 }
-
 function chatText(msgs){
  const lines=msgs.filter(m=>!m.media).map(m=>`${m.who}: ${m.body.replace(/\n/g,' ').slice(0,300)}`);
  const budget=60000;let txt=lines.join('\n');
@@ -307,94 +450,69 @@ function chatText(msgs){
  return txt;
 }
 function statsText(s){
- return s.people.slice(0,8).map(p=>`${p.name}: ${p.n} הודעות, ${p.voice} הודעות קוליות, צחק ${p.laughN} פעמים (ממוצע ${p.laughAvg} ח), מילים נפוצות: ${p.words.join(', ')}, אימוג'ים: ${p.emo.join(' ')}`).join('\n')
- +`\nסה"כ ${s.total} הודעות לאורך ${s.days} ימים. יום השיא: ${s.peakN} הודעות ב-${s.peakDate}. רצף: ${s.streak} ימים. השתיקה הארוכה: ${s.silence} ימים. ${s.latePct}% מההודעות בלילה. שיא צחוק: ${s.rec.n} ח ברצף (${s.rec.who}).`;
+ return s.people.slice(0,10).map(p=>`${p.name}: ${p.n} הודעות, פתח/ה שיחה ${p.starts} פעמים${p.rep!=null?`, זמן תגובה חציוני ${Math.round(p.rep)} דק'`:''}, ${p.wpm} מילים להודעה, ${p.voice} קוליות, צחק ${p.laughN} פעמים, מילים נפוצות: ${p.words.join(', ')}, אימוג'ים: ${p.emo.join(' ')}`).join('\n')
+ +`\nזוגות שמדברים הכי הרבה: ${s.pairs.slice(0,6).map(p=>`${p.a}↔${p.b} (${p.c})`).join(', ')}`
+ +(s.noTime?'\n(אין תאריכים בשיחה)':`\nסה"כ ${s.total} הודעות, ${s.from} עד ${s.to}. יום השיא: ${s.peakN} הודעות ב-${s.peakDate}. רצף: ${s.streak} ימים. השתיקה הארוכה: ${s.silence} ימים. ${s.latePct}% בלילה.`);
 }
 
-/* ---------- reader ---------- */
-let S=null,R=null,RERR=null,cur=0,MSGS=null;
-const TOTAL=7;
-const cols=(f)=>`<div class="cols">${S.people.slice(0,4).map(p=>`<div><div class="who"><i style="background:${p.col}"></i>${esc(p.name)}</div>${f(p)}</div>`).join('')}</div>`;
-const waitHtml=()=>RERR?`<div class="wait"><div>סקיבידי התבלבל באמצע.<br><button class="dark" id="retry" style="margin-top:14px">לנסות שוב</button><p class="note" style="direction:ltr;text-align:left;overflow-wrap:anywhere">${esc(typeof RERR==='string'?RERR:'')}</p></div></div>`
- :`<div class="wait"><span class="dots"><i></i><i></i><i></i></span><span id="wt">סקיבידי עוד קורא…</span></div>`;
+/* ---------- state ---------- */
+let MSGS=null,S=null,R=null,CHAT='',ME='',THEM=ALL,CRUSH=false,DEMOF=false,SHARED=false,SHARE=null,QA=[];
+let PAGES=[],cur=0;
+const show1=id=>{for(const x of ['land','setup','load','rep'])$('#'+x).classList.toggle('hide',x!==id);if(id==='land')scrollTo(0,0)};
 
-const PAGES=[
- ()=>`<div class="cover"><div class="big">${fmt(S.total)}</div><p>הודעות. ${fmt(S.people.length)} אנשים. ${fmt(S.days)} ימים.</p>
-   <h2 style="margin-top:30px">קראתי הכול.<br>יש לי כמה דברים להגיד.</h2><p class="note">${S.demo?"צ'אט לדוגמה, השמות וההודעות מומצאים.":''}</p></div>`,
- ()=>{const mx=Math.max(...S.hours);return `<h2>הקצב שלכם.</h2>
-  <div class="tile peach"><h3>יום השיא</h3><span class="num">${fmt(S.peakN)}</span><span class="u">הודעות ב-${esc(S.peakDate)}</span></div>
-  <div class="two"><div class="tile mint"><h3>רצף</h3><span class="num">${fmt(S.streak)}</span><span class="u">ימים</span></div>
-  <div class="tile rose"><h3>השתיקה הארוכה ביותר</h3><span class="num">${fmt(S.silence)}</span><span class="u">ימים</span></div></div>
-  <div class="tile sun"><h3>לפי שעה</h3><div class="hours">${S.hours.map((h,i)=>`<i class="${h===mx?'hot':''}" style="height:${Math.max(3,h/mx*100)}%" title="${i}:00"></i>`).join('')}</div>
-  <div class="axis"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div><div class="sub">${S.latePct}% בלילה · שיא בשעה ${S.peakHour}</div></div>`},
- ()=>`<h2>מי נגד מי.</h2>
-  <div class="tile rose"><h3>טביעת הצחוק</h3>${cols(p=>`<div class="laugh">${p.laughN?'ח'.repeat(Math.min(p.laughAvg,22)):'—'}</div><div class="sub">${p.laughN?`בממוצע ${p.laughAvg} לצחוק · ${fmt(p.laughTot)} בסך הכול`:'לא צוחק פה בכלל'}</div>`)}
-   ${S.rec.n?`<div class="sub" style="margin-top:14px">שיא: ${S.rec.n} ח ברצף · ${esc(S.rec.who)}</div>`:''}</div>
-  <div class="tile mint"><h3>המילים הנפוצות ביותר</h3>${cols(p=>`<ul class="list">${p.words.map(w=>`<li>${esc(w)}</li>`).join('')||'<li>—</li>'}</ul>`)}</div>
-  <div class="tile sun"><h3>האימוג'ים הנפוצים ביותר</h3>${cols(p=>`<div class="emo">${p.emo.map(esc).join('<br>')||'—'}</div>`)}</div>
-  <div class="tile peach"><h3>הודעות קוליות</h3><span class="num">${fmt(S.voiceTot)}</span><span class="u">הקלטות</span>
-   ${S.voiceTot?cols(p=>`<div class="sub">${fmt(p.voice)}</div>`):''}</div>`,
- ()=>R?`<div class="prose">${paras(R.intro)}${paras(R.dynamics)}</div>`:waitHtml(),
- ()=>R?(R.stories||[]).map(st=>`<div class="sect"><div class="ic">${esc(st.emoji||'🎬')}</div><h2>${esc(st.title)}</h2></div><div class="prose">${blocks(st.blocks)}</div>`).join(''):waitHtml(),
- ()=>R?`<div class="sect"><div class="ic">📖</div><h2>המילון של הצ'אט</h2></div>${R.dictIntro?`<div class="prose">${paras(R.dictIntro)}</div>`:''}
-   <ul class="dict prose">${(R.dictionary||[]).map(d=>`<li><b>${esc(d.word)}</b> ${esc(d.emoji||'')}: ${md(d.def)}${(d.quotes||[]).slice(0,4).map(q=>`<div class="bub">${esc(q)}</div>`).join('')}</li>`).join('')}</ul>`:waitHtml(),
- ()=>R?`<div class="sect"><div class="ic">🕵️</div><h2>${esc(R.filesTitle||'תיקים אישיים')}</h2></div>
-   ${(R.files||[]).map((f,i)=>`<div class="file"><h3>${i+1}. ${esc(f.name)}</h3><div class="tt">${esc(f.title)}</div><div class="prose">${paras(f.text)}</div>${f.quote?`<div class="bub">${esc(f.quote)}</div>`:''}</div>`).join('')}
-   ${R.verdict?`<div class="final"><h3>מה אני באמת חושב</h3><div class="prose">${paras(R.verdict)}</div></div>`:''}
-   <div class="row" style="justify-content:center;margin-top:22px"><button class="dark" id="copy">להעתיק את הדוח</button><span id="cp" class="note"></span></div>`:waitHtml()
-];
-function blocks(b){return (b||[]).map(x=>x.t==='quote'?`<div class="bub">${x.who?`<small>${esc(x.who)}</small>`:''}${esc(x.v)}</div>`:paras(x.v)).join('')}
-
-function show(i){
- cur=Math.max(0,Math.min(TOTAL-1,i));
- $('#pin').innerHTML=PAGES[cur]();$('#page').scrollTop=0;
- $('#bar').style.width=((cur+1)/TOTAL*100)+'%';$('#cnt').textContent=`${cur+1} מתוך ${TOTAL}`;
- $('#next').textContent=cur===TOTAL-1?'סיום':'המשך ←';
- const r=$('#retry');if(r)r.onclick=()=>{RERR=null;show(cur);fetchReport()};
- const c=$('#copy');if(c)c.onclick=copy;
-}
-async function copy(){
- const t=`מה סקיבידי חושב? 👀\n\n${R.intro}\n\n📖 המילון:\n`+(R.dictionary||[]).map(d=>`${d.word} ${d.emoji||''}: ${d.def}`).join('\n')
-  +'\n\n🕵️ '+(R.files||[]).map(f=>`${f.name} – ${f.title}`).join('\n')+`\n\n${location.origin}`;
- try{await navigator.clipboard.writeText(t.replace(/\*\*/g,''));$('#cp').textContent='הועתק!'}catch(e){$('#cp').textContent='ההעתקה נחסמה'}
-}
-
-async function fetchReport(){
- R=null;RERR=null;const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),120000);
- try{
-  const r=await fetch('/api/report',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat:chatText(MSGS),stats:statsText(S)}),signal:ctl.signal});
-  const text=await r.text();
-  if(!r.ok){let m=text;try{m=JSON.parse(text).error||text}catch(_){}throw new Error(`${r.status}: ${m}`.slice(0,400))}
-  R=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
- }catch(e){RERR=e.name==='AbortError'?'timeout':(e.message||'error')}
- finally{clearTimeout(to)}
- if(cur>=3)show(cur);
-}
-
-let busy=false;
-async function run(txt,demo){
- if(busy)return;busy=true;
- try{
-  const msgs=parse(txt);
-  if(msgs.length<5){status("לא מצאתי פה צ'אט של וואטסאפ. ייצאו שוב, בלי מדיה.");return}
-  MSGS=msgs;S=stats(msgs);S.demo=!!demo;
-  if(demo)return openReport();
-  $('#gcount').textContent=fmt(S.total);$('#gerr').textContent='';$('#gate').classList.remove('hide');$('#fn').focus();
- }finally{busy=false}
+/* ---------- landing ---------- */
+$('#start').onclick=()=>$('#upload').scrollIntoView();
+async function ingest(txt,demo){
+ const {msgs,noTime}=parse(txt);
+ if(msgs.length<10){status(msgs.length?`זיהיתי רק ${msgs.length} הודעות. צריך לפחות 10 כדי שיהיה מה לנתח.`:"לא זיהיתי פה שיחה. בוואטסאפ: ייצוא צ'אט ← ללא מדיה. בהדבקה: כל הודעה בשורה, בפורמט שם: הודעה.",true);return}
+ const names=new Set(msgs.map(m=>m.who));
+ if(names.size<2){status('זיהיתי רק משתתף אחד. צריך לפחות שניים בשיחה.',true);return}
+ MSGS=msgs;S=stats(msgs,noTime);CHAT=chatText(msgs);DEMOF=!!demo;R=null;QA=[];SHARE=null;
+ status('');openSetup();
 }
 async function readFile(f){
  status('קורא את הקובץ…');
  try{
-  if(/\.zip$/i.test(f.name)||f.type.includes('zip')){
+  if(f.size>40e6){status('הקובץ גדול מדי. ייצאו את הצ\'אט בלי מדיה.',true);return}
+  if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){
    const z=await JSZip.loadAsync(f);const t=Object.values(z.files).find(x=>/\.txt$/i.test(x.name)&&!x.dir);
-   if(!t){status('אין קובץ טקסט בתוך ה-zip');return}
-   run(await t.async('string'));
-  }else run(await f.text());
- }catch(e){status('לא הצלחתי לפתוח את הקובץ')}
+   if(!t){status('אין קובץ טקסט בתוך ה-zip. ייצאו שוב "ללא מדיה".',true);return}
+   ingest(await t.async('string'));
+  }else if(/\.txt$/i.test(f.name)||/^text\//.test(f.type))ingest(await f.text());
+  else status('סוג הקובץ לא נתמך. מעלים .zip או .txt מייצוא הצ\'אט.',true);
+ }catch(e){status('לא הצלחתי לפתוח את הקובץ. נסו לייצא שוב.',true)}
 }
-const SB='https://xfogtiqrrdbpsfqvkmqy.supabase.co',SBK='sb_publishable_7Q6kErmXqKgA1GHib6yILw_rhZ1OW9I';
-function openReport(){$('#gate').classList.add('hide');$('#land').classList.add('hide');$('#rep').classList.remove('hide');show(0);fetchReport()}
-$('#gcancel').onclick=()=>{$('#gate').classList.add('hide');$('#file').value='';status('')};
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f)readFile(f)});
+const dz=$('#drop');
+['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)readFile(f)});
+$('#goPaste').onclick=()=>{const t=$('#pasted').value;if(!t.trim()){status('הדביקו קודם את השיחה בתיבה.',true);return}ingest(t)};
+$('#demo').onclick=()=>ingest(DEMO,true);
+
+/* ---------- setup ---------- */
+function openSetup(){
+ $('#found').innerHTML=`זיהיתי <b>${fmt(S.total)}</b> הודעות של <b>${fmt(S.people.length)}</b> אנשים`+(S.noTime?'':`<br>מ-${esc(S.from)} עד ${esc(S.to)}`)+(DEMOF?`<br><small>צ'אט לדוגמה, השמות וההודעות מומצאים.</small>`:'');
+ const opts=S.people.map(p=>`<option value="${esc(p.name)}">${esc(p.name)} · ${fmt(p.n)} הודעות</option>`).join('');
+ $('#me').innerHTML=opts;
+ const fillThem=()=>{const me=$('#me').value;const others=S.people.filter(p=>p.name!==me);
+  $('#them').innerHTML=(S.people.length>2?`<option value="${ALL}">כל הקבוצה</option>`:'')+others.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');
+  if(S.people.length===2)$('#them').value=others[0].name};
+ $('#me').onchange=fillThem;fillThem();
+ setMode(false);$('#serr').textContent='';show1('setup');$('#setup').scrollTop=0;
+}
+function setMode(c){CRUSH=c;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='crush')===c)))}
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.mode==='crush'));
+$('#sback').onclick=()=>{show1('land');$('#file').value=''};
+$('#gen').onclick=()=>{
+ ME=$('#me').value;THEM=$('#them').value;
+ if(CRUSH&&THEM===ALL){$('#serr').textContent='במצב קראש בוחרים אדם אחד ב"מול מי".';return}
+ if(DEMOF)return startAnalysis();
+ $('#gerr').textContent='';$('#gate').classList.remove('hide');$('#fn').focus();
+};
+
+/* ---------- lead gate ---------- */
+$('#gcancel').onclick=()=>$('#gate').classList.add('hide');
 $('#gform').addEventListener('submit',async e=>{
  e.preventDefault();
  const fn=$('#fn').value.trim(),ln=$('#ln').value.trim(),ph=$('#ph').value.trim(),err=$('#gerr');
@@ -403,19 +521,177 @@ $('#gform').addEventListener('submit',async e=>{
  if(!$('#agree').checked){err.textContent='צריך לאשר את שמירת הפרטים';return}
  err.textContent='';$('#gsub').disabled=true;$('#gsub').textContent='שומר…';
  try{
-  const r=await fetch(SB+'/rest/v1/leads',{method:'POST',headers:{apikey:SBK,'content-type':'application/json',prefer:'return=minimal'},
-   body:JSON.stringify({first_name:fn,last_name:ln,phone:ph,chat_people:S.people.length,chat_messages:S.total})});
+  const r=await fetch(SB+'/rest/v1/leads',{method:'POST',headers:{...sbh,prefer:'return=minimal'},body:JSON.stringify({first_name:fn,last_name:ln,phone:ph,chat_people:S.people.length,chat_messages:S.total})});
   if(!r.ok)throw 0;
-  openReport();
- }catch(_){err.textContent='משהו נתקע בשמירה. נסו שוב.'}
+  $('#gate').classList.add('hide');startAnalysis();
+ }catch(_){err.textContent='משהו נתקע בשמירה. בדקו את החיבור ונסו שוב.'}
  finally{$('#gsub').disabled=false;$('#gsub').textContent='לדוח שלי ←'}
 });
-/* secret: tap Skibidi 5 times */
+
+/* ---------- loading ---------- */
+const STAGES=['קורא את ההודעות…','סופר יוזמות וזמני תגובה…','מחפש שינויי טון ואיתותים…','בונה את המילון של הקבוצה…','מחלק פרסים…','כותב את הדוח…'];
+let stT=null;
+$('#lmascot').innerHTML=document.querySelector('.mascot').outerHTML.replace('class="mascot"','aria-hidden="true"');
+function startAnalysis(){
+ show1('load');$('#lerr').classList.add('hide');$('#stages').classList.remove('hide');
+ let i=0,p=4;const draw=()=>{$('#stages').innerHTML=STAGES.map((s,j)=>`<li class="${j<i?'done':j===i?'now':''}">${s}</li>`).join('');$('#lbar').style.width=p+'%'};
+ draw();clearInterval(stT);stT=setInterval(()=>{if(i<STAGES.length-1)i++;p=Math.min(94,p+(96-p)*.18);draw()},3500);
+ fetchReport();
+}
+async function fetchReport(){
+ const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),120000);
+ try{
+  const r=await fetch('/api/report',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,
+   body:JSON.stringify({chat:CHAT,stats:statsText(S),me:ME,them:THEM===ALL?'כל הקבוצה':THEM,crush:CRUSH})});
+  const text=await r.text();
+  if(!r.ok){let m=text;try{m=JSON.parse(text).error||text}catch(_){}throw new Error(`${r.status}: ${m}`.slice(0,400))}
+  R=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
+  clearInterval(stT);$('#lbar').style.width='100%';setTimeout(openReport,300);
+ }catch(e){
+  clearInterval(stT);$('#stages').classList.add('hide');$('#lerr').classList.remove('hide');
+  $('#lmsg').textContent=e.name==='AbortError'?'סקיבידי לקח יותר מדי זמן. נסו שוב.':/^4/.test(e.message)?'יש בעיה עם השיחה שהועלתה.':'סקיבידי התבלבל באמצע (בעיה בשרת או ברשת).';
+  $('#ltech').textContent=e.name==='AbortError'?'timeout':e.message;
+ }finally{clearTimeout(to)}
+}
+$('#lretry').onclick=startAnalysis;
+$('#lnums').onclick=()=>{R=null;openReport()};
+
+/* ---------- report pages ---------- */
+const P=n=>S.people.find(p=>p.name===n);
+function vsData(){
+ const a=P(ME);let b,bn;
+ if(THEM===ALL){const o=S.people.filter(p=>p.name!==ME),k=o.length||1;bn='כל השאר (ממוצע)';
+  const avg=f=>o.reduce((s,p)=>s+(f(p)||0),0)/k;const reps=o.map(p=>p.rep).filter(x=>x!=null);
+  b={n:Math.round(avg(p=>p.n)),starts:Math.round(avg(p=>p.starts)),rep:reps.length?reps.reduce((x,y)=>x+y,0)/reps.length:null,wpm:Math.round(avg(p=>p.wpm)*10)/10,laughN:Math.round(avg(p=>p.laughN)),voice:Math.round(avg(p=>p.voice))};
+ }else{b=P(THEM);bn=THEM}
+ return{a,b,an:ME,bn};
+}
+function vsRow(label,av,bv,hint,fmtv=fmt,lowerWins){
+ const A=+av||0,B=+bv||0,t=A+B||1;let wa=Math.round(A/t*100);wa=Math.max(12,Math.min(88,wa));
+ return `<div class="vsr"><div class="lab">${label}<span>${hint||''}</span></div><div class="vsb"><i class="a" style="width:${wa}%">${esc(fmtv(av))}</i><i class="b">${esc(fmtv(bv))}</i></div></div>`;
+}
+const mins=v=>v==null?'—':v<60?`${Math.round(v)} דק'`:`${Math.round(v/60*10)/10} שע'`;
+function cols(f,list){return `<div class="cols">${(list||S.people.slice(0,4)).map(p=>`<div><div class="who"><i style="background:${p.col}"></i>${esc(p.name)}</div>${f(p)}</div>`).join('')}</div>`}
+const blocks=b=>arr(b).map(x=>x.t==='quote'?`<div class="bub">${x.who?`<small>${esc(x.who)}</small>`:''}${esc(x.v)}</div>`:paras(x.v)).join('');
+
+function buildPages(){
+ const pg=[];const them=THEM===ALL?'הקבוצה':THEM;
+ pg.push(()=>`<div class="cover">${R?`<div class="ring" style="--v:${pct(R.vibe)}"><div>${pct(R.vibe)}<small>מדד ווייב</small></div></div><span class="pill">${esc(R.vibeLabel||'')}</span>`:`<div class="ring" style="--v:100"><div>${fmt(S.total)}<small>הודעות</small></div></div>`}
+  <h2>השורה התחתונה</h2>${R?`<div class="bl">${md(R.bottomLine)}</div>`:`<p class="bl">${fmt(S.total)} הודעות של ${fmt(S.people.length)} אנשים${S.noTime?'':`, ב-${fmt(S.days)} ימים`}.</p>`}
+  ${DEMOF?`<p class="note">צ'אט לדוגמה, השמות וההודעות מומצאים.</p>`:''}${SHARED?`<p class="note">דוח ששותף איתך. לנתח שיחה משלך? לחצו "+ צ'אט נוסף".</p>`:''}</div>`);
+ if(!S.noTime)pg.push(()=>{const mx=Math.max(...S.hours);return `<h2>הקצב שלכם.</h2>
+  <div class="tile peach"><h3>יום השיא</h3><span class="num">${fmt(S.peakN)}</span><span class="u">הודעות ב-${esc(S.peakDate)}</span></div>
+  <div class="two"><div class="tile mint"><h3>רצף</h3><span class="num">${fmt(S.streak)}</span><span class="u">ימים</span></div>
+  <div class="tile rose"><h3>השתיקה הארוכה</h3><span class="num">${fmt(S.silence)}</span><span class="u">ימים</span></div></div>
+  <div class="tile sun"><h3>לפי שעה</h3><div class="hours" aria-hidden="true">${S.hours.map(h=>`<i class="${h===mx?'hot':''}" style="height:${Math.max(3,h/mx*100)}%"></i>`).join('')}</div>
+  <div class="axis"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div><div class="sub2">${S.latePct}% בלילה · שיא בשעה ${S.peakHour}:00</div></div>`});
+ pg.push(()=>{const v=vsData();return `<h2>${esc(v.an)} מול ${esc(them)}.</h2>
+  <div class="legend"><span class="a">${esc(v.an)}</span><span class="b">${esc(v.bn)}</span></div>
+  <div class="vs">${vsRow('הודעות',v.a.n,v.b.n)}${vsRow('מי פותח שיחות',v.a.starts,v.b.starts,'יוזמה')}
+  ${S.noTime?'':vsRow('זמן תגובה',v.a.rep,v.b.rep,'פחות = מהר יותר',mins)}${vsRow('מילים להודעה',v.a.wpm,v.b.wpm,'מי כותב ארוך')}
+  ${vsRow('פעמים שצחק',v.a.laughN,v.b.laughN,'חחח')}${(v.a.voice||v.b.voice)?vsRow('הודעות קוליות',v.a.voice,v.b.voice):''}</div>
+  <div class="tile rose" style="margin-top:22px"><h3>טביעת הצחוק</h3>${cols(p=>`<div class="laugh">${p.laughN?'ח'.repeat(Math.min(p.laughAvg,20)):'—'}</div><div class="sub2">${p.laughN?`בממוצע ${p.laughAvg} · ${fmt(p.laughTot)} בסך הכול`:'לא צוחק פה'}</div>`,focusPeople())}
+   ${S.rec.n?`<div class="sub2" style="margin-top:12px">שיא: ${S.rec.n} ח ברצף · ${esc(S.rec.who)}</div>`:''}</div>
+  <div class="tile mint"><h3>המילים הנפוצות</h3>${cols(p=>`<ul class="list">${p.words.map(w=>`<li>${esc(w)}</li>`).join('')||'<li>—</li>'}</ul>`,focusPeople())}</div>
+  <div class="tile sun"><h3>האימוג'ים הנפוצים</h3>${cols(p=>`<div class="emo">${p.emo.map(esc).join(' ')||'—'}</div>`,focusPeople())}</div>`});
+ if(S.people.length>2&&S.pairs.length)pg.push(()=>{const mx=S.pairs[0].c;const bff=S.people.slice(0,8).map(p=>{const best=S.pairs.find(x=>x.a===p.name||x.b===p.name);return best?{p:p.name,f:best.a===p.name?best.b:best.a}:null}).filter(Boolean);
+  return `<h2>מי מדבר עם מי.</h2><p class="note">כמה פעמים אחד ענה לשני תוך חצי שעה</p>
+  <div class="tile sky">${S.pairs.slice(0,8).map(x=>`<div class="pair"><span class="nm">${esc(x.a)} ↔ ${esc(x.b)}</span><span class="c">${fmt(x.c)}</span><div class="bar"><i style="width:${x.c/mx*100}%"></i></div></div>`).join('')}</div>
+  <h3>החבר הכי טוב של כל אחד בצ'אט</h3><ul class="bff">${bff.map(x=>`<li><b>${esc(x.p)}</b> ← הכי הרבה מדבר/ת עם <b>${esc(x.f)}</b></li>`).join('')}</ul>`});
+ if(R){
+  pg.push(()=>`<div class="prose">${paras(R.intro)}${paras(R.dynamics)}</div>`);
+  if(arr(R.stories).length)pg.push(()=>arr(R.stories).map(st=>`<div class="sect"><div class="ic">${esc(st.emoji||'🎬')}</div><h2>${esc(st.title)}</h2></div><div class="prose">${blocks(st.blocks)}</div>`).join(''));
+  pg.push(()=>`<div class="sect"><div class="ic">📈</div><h2>נקודות מפנה</h2></div>
+   ${arr(R.turningPoints).map(t=>`<div class="card"><div class="when">${esc(t.when)}</div><h3>${esc(t.title)}</h3><div class="prose">${paras(t.text)}</div>${t.quote?`<div class="bub">${t.who?`<small>${esc(t.who)}</small>`:''}${esc(t.quote)}</div>`:''}</div>`).join('')}
+   <div class="sect"><div class="ic">🔎</div><h2>הראיות</h2></div>
+   ${arr(R.evidence).map(x=>`<div class="card"><div class="bub" style="margin-top:0">${x.who?`<small>${esc(x.who)}</small>`:''}${esc(x.quote)}</div><div class="prose">${paras(x.insight)}</div>${x.alternative?`<div class="alt"><b>ואולי בכלל:</b> ${md(x.alternative)}</div>`:''}</div>`).join('')}`);
+  if(arr(R.dictionary).length)pg.push(()=>`<div class="sect"><div class="ic">📖</div><h2>המילון של הצ'אט</h2></div>
+   <ul class="dict prose">${arr(R.dictionary).map(d=>`<li><b>${esc(d.word)}</b> ${esc(d.emoji||'')}: ${md(d.def)}${arr(d.quotes).slice(0,3).map(q=>`<div class="bub">${esc(q)}</div>`).join('')}</li>`).join('')}</ul>`);
+  if(arr(R.lineup).length)pg.push(()=>`<div class="sect"><div class="ic">👑</div><h2>${esc(R.lineupTitle||'מסדר זיהוי')}</h2></div>
+   <ul class="lineup">${arr(R.lineup).map((f,i)=>`<li><button data-go="lp${i}"><span><b>${esc(f.name)}</b> <span class="t">— ${esc(f.tag)}</span></span></button></li>`).join('')}</ul>
+   ${arr(R.lineup).map((f,i)=>`<div class="file" id="lp${i}"><h3>${i+1}. ${esc(f.name)}</h3><div class="tt">${esc(f.tag)}</div><div class="prose">${paras(f.text)}</div>${f.quote?`<div class="bub">${esc(f.quote)}</div>`:''}</div>`).join('')}`);
+  if(arr(R.awards).length)pg.push(()=>`<div class="sect"><div class="ic">🏆</div><h2>הפרסים</h2></div><div class="awards">${arr(R.awards).map(a=>`<div class="aw"><div class="e" aria-hidden="true">${esc(a.emoji||'🏆')}</div><b>${esc(a.award)}</b><em>${esc(a.winner)}</em><span>${esc(a.why)}</span></div>`).join('')}</div>`);
+  if(CRUSH&&R.crush)pg.push(()=>{const c=R.crush;return `<div class="cover"><div class="ring crushring" style="--v:${pct(c.score)}"><div>${pct(c.score)}%<small>💘 בעניין?</small></div></div>
+   <h2>${esc(THEM)} בעניין שלך?</h2><div class="bl">${md(c.verdict)}</div></div>
+   <h3 style="margin-top:22px">💚 סימנים בעד</h3><ul class="signs">${arr(c.signsFor).map(x=>`<li>${md(x)}</li>`).join('')}</ul>
+   <h3>🚩 סימנים נגד / לא ברור</h3><ul class="signs">${arr(c.signsAgainst).map(x=>`<li>${md(x)}</li>`).join('')}</ul>
+   ${c.advice?`<div class="alt" style="font-size:18px"><b>מה עכשיו?</b> ${md(c.advice)}</div>`:''}<p class="note">ניחוש מתוך טקסט בלבד. אנשים מורכבים יותר מצ'אט.</p>`});
+ }
+ pg.push(()=>`${R&&R.closing?`<div class="final"><h3>מה אני באמת חושב</h3><div class="prose">${paras(R.closing)}</div></div>`:`<h2>זהו.</h2>`}
+  ${!SHARED&&CHAT?`<div class="askbox"><h3>💬 לשאול את סקיבידי</h3><div class="chips">${['מי הכי מצחיק פה?','מי הכי נעלב?',THEM!==ALL?`מה ${THEM} חושב/ת עליי?`:'מי הכי מתאים להיות ראש הקבוצה?'].map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+   <div class="msgs" id="qa">${QA.map(x=>`<div class="qa ${x.r}">${x.r==='a'?md(x.t):esc(x.t)}</div>`).join('')}</div>
+   <form class="askrow" id="askf"><input id="askq" placeholder="שאלה על השיחה…" maxlength="300" aria-label="שאלה לסקיבידי"><button class="blue" id="asks">שלח</button></form></div>`:''}
+  ${!SHARED&&R?`<div class="share"><h3>🔗 לשתף את הדוח</h3><div id="shbox">${SHARE?shareHtml():`<p style="font-size:16px;margin:0 0 10px">הקישור יחשוף את כל הדוח, כולל ציטוטים מהשיחה, לכל מי שיקבל אותו. הוא נמחק לבד אחרי 30 יום.</p><button class="dark" id="mkshare">אני מבין/ה, צור קישור</button>`}</div><div class="err" id="sherr"></div></div>`:''}
+  <div class="row" style="justify-content:center"><button class="ghost" id="newchat">נתח שיחה נוספת</button></div>`);
+ return pg;
+}
+function focusPeople(){const a=P(ME);if(THEM===ALL)return S.people.slice(0,4).sort((x,y)=>(y.name===ME)-(x.name===ME));return [a,P(THEM)].filter(Boolean)}
+const shareHtml=()=>`<input readonly value="${esc(location.origin+'/?s='+SHARE.id)}" id="shurl" aria-label="קישור שיתוף"><div class="row"><button class="blue" id="shcopy">העתקת הקישור</button><button class="ghost" id="shdel" style="color:#c0123f">מחיקת הקישור</button></div>`;
+
+function openReport(){PAGES=buildPages();show1('rep');show(0)}
+function show(i){
+ cur=Math.max(0,Math.min(PAGES.length-1,i));
+ $('#pin').innerHTML=PAGES[cur]();$('#page').scrollTop=0;
+ $('#bar').style.width=((cur+1)/PAGES.length*100)+'%';$('#cnt').textContent=`${cur+1} מתוך ${PAGES.length}`;
+ $('#next').textContent=cur===PAGES.length-1?'סיום':'המשך ←';
+ wirePage();
+}
+function wirePage(){
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth'}));
+ const f=$('#askf');if(f){f.onsubmit=e=>{e.preventDefault();askQ($('#askq').value)};document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>askQ(b.dataset.q))}
+ const mk=$('#mkshare');if(mk)mk.onclick=makeShare;
+ wireShare();
+ const nc=$('#newchat');if(nc)nc.onclick=reset;
+}
+function wireShare(){
+ const c=$('#shcopy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText($('#shurl').value);c.textContent='הועתק!'}catch(_){$('#shurl').select()}};
+ const d=$('#shdel');if(d)d.onclick=async()=>{d.disabled=true;
+  try{const r=await fetch(SB+'/rest/v1/rpc/delete_share',{method:'POST',headers:sbh,body:JSON.stringify({p_id:SHARE.id,p_token:SHARE.del})});if(!r.ok)throw 0;
+   SHARE=null;$('#shbox').innerHTML='<p style="margin:0">✓ הקישור נמחק. מי שינסה לפתוח אותו לא יראה כלום.</p>'}catch(_){$('#sherr').textContent='המחיקה נכשלה, נסו שוב.';d.disabled=false}};
+}
+async function makeShare(){
+ const b=$('#mkshare');b.disabled=true;b.textContent='יוצר…';
+ try{
+  const data={v:1,S,R,me:ME,them:THEM,crush:CRUSH,demo:DEMOF};
+  const r=await fetch(SB+'/rest/v1/rpc/create_share',{method:'POST',headers:sbh,body:JSON.stringify({p_data:data})});
+  if(!r.ok)throw 0;const j=(await r.json())[0];SHARE={id:j.id,del:j.del_token};
+  $('#shbox').innerHTML=shareHtml();wireShare();
+ }catch(_){$('#sherr').textContent='לא הצלחתי ליצור קישור. נסו שוב.';b.disabled=false;b.textContent='אני מבין/ה, צור קישור'}
+}
+let asking=false;
+async function askQ(q){
+ q=String(q||'').trim();if(!q||asking)return;asking=true;
+ QA.push({r:'q',t:q});const box=$('#qa');const add=(r,t)=>{const d=document.createElement('div');d.className='qa '+r;d.innerHTML=r==='a'?md(t):esc(t);box.appendChild(d);d.scrollIntoView({block:'nearest'});return d};
+ add('q',q);$('#askq').value='';const w=add('a','סקיבידי חושב…');$('#asks').disabled=true;
+ try{
+  const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat:CHAT,me:ME,question:q,history:QA.slice(0,-1).slice(-6)})});
+  const j=await r.json();if(!r.ok||!j.answer)throw 0;QA.push({r:'a',t:j.answer});w.innerHTML=md(j.answer);
+ }catch(_){QA.pop();w.textContent='לא הצלחתי לענות עכשיו. נסו שוב עוד רגע.'}
+ finally{asking=false;$('#asks').disabled=false}
+}
+function reset(){MSGS=S=R=null;CHAT='';QA=[];SHARE=null;SHARED=false;history.replaceState(null,'',location.pathname);$('#file').value='';$('#pasted').value='';status('');show1('land')}
+$('#next').onclick=()=>cur===PAGES.length-1?reset():show(cur+1);
+$('#prev').onclick=()=>cur===0?(SHARED?reset():show1('setup')):show(cur-1);
+$('#again2').onclick=reset;
+document.addEventListener('keydown',e=>{if($('#rep').classList.contains('hide')||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')$('#next').click();if(e.key==='ArrowRight')$('#prev').click()});
+
+/* ---------- shared link ---------- */
+(async()=>{
+ const id=new URLSearchParams(location.search).get('s');if(!id)return;
+ status('טוען דוח ששותף…');
+ try{
+  const r=await fetch(SB+'/rest/v1/rpc/get_share',{method:'POST',headers:sbh,body:JSON.stringify({p_id:id})});
+  const d=r.ok?await r.json():null;if(!d||!d.S)throw 0;
+  S=d.S;R=d.R;ME=d.me;THEM=d.them;CRUSH=!!d.crush;DEMOF=!!d.demo;SHARED=true;CHAT='';status('');openReport();
+ }catch(_){status('הקישור הזה נמחק, פג תוקפו או לא קיים.',true)}
+})();
+
+/* ---------- secret admin: tap Skibidi 5 times ---------- */
 let taps=0,tapT=0,APASS='',AROWS=[];
 document.querySelector('.mascot').addEventListener('click',()=>{const n=Date.now();taps=n-tapT<1500?taps+1:1;tapT=n;
  if(taps>=5){taps=0;$('#adm').classList.remove('hide');$('#adata').classList.add('hide');$('#alog').classList.remove('hide');$('#apw').value='';$('#aerr').textContent='';$('#apw').focus()}});
 async function aload(){
- const r=await fetch(SB+'/rest/v1/rpc/admin_leads',{method:'POST',headers:{apikey:SBK,'content-type':'application/json'},body:JSON.stringify({pass:APASS})});
+ const r=await fetch(SB+'/rest/v1/rpc/admin_leads',{method:'POST',headers:sbh,body:JSON.stringify({pass:APASS})});
  if(!r.ok)throw 0;AROWS=await r.json();adraw();
 }
 function adraw(){
@@ -431,18 +707,6 @@ $('#aref').onclick=()=>aload().catch(()=>{});
 $('#aq').oninput=adraw;
 $('#acopy').onclick=async()=>{const t=AROWS.map(x=>`${x.first_name} ${x.last_name}\t${x.phone}\t${new Date(x.created_at).toLocaleDateString('he-IL')}`).join('\n');
  try{await navigator.clipboard.writeText(t);$('#acp').textContent='הועתק!'}catch(_){$('#acp').textContent='ההעתקה נחסמה'}};
-const reset=()=>{$('#rep').classList.add('hide');$('#land').classList.remove('hide');$('#file').value='';status('');scrollTo(0,0)};
-$('#next').onclick=()=>cur===TOTAL-1?reset():show(cur+1);
-$('#prev').onclick=()=>cur===0?reset():show(cur-1);
-$('#again2').onclick=reset;
-document.addEventListener('keydown',e=>{if($('#rep').classList.contains('hide'))return;if(e.key==='ArrowLeft')$('#next').click();if(e.key==='ArrowRight')$('#prev').click()});
-$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f)readFile(f)});
-const dz=$('#drop');
-['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
-['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));
-dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)readFile(f)});
-$('#goPaste').onclick=()=>run($('#pasted').value);
-$('#demo').onclick=()=>run(DEMO,true);
 }
 </script>
 </body>
