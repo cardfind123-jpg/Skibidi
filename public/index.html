@@ -55,6 +55,18 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--i
 .page h2{font-size:clamp(30px,6vw,40px)}
 .foot{position:fixed;bottom:0;inset-inline:0;padding:14px max(5vw,18px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
 .foot button{display:block;width:100%;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;font-size:20px;min-height:60px;border-radius:18px;box-shadow:0 5px 0 #000}
+
+/* lead gate */
+#gate{position:fixed;inset:0;z-index:9;background:rgba(22,20,31,.6);display:grid;place-items:center;padding:16px}
+#gate form{background:#fff;border-radius:26px;padding:26px 22px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#gate h2{font-size:28px;margin-bottom:4px}#gate p{margin:0 0 16px;color:var(--mute);font-size:16px}
+#gate label{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+#gate input[type=text],#gate input[type=tel]{width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font:16px Rubik,sans-serif}
+#gate input:focus{border-color:var(--blue);outline:0}
+#gate .ok{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--mute);margin-top:14px}
+#gate .ok input{width:22px;height:22px;flex:none;margin-top:2px}
+#gate button[type=submit]{width:100%;margin-top:18px;background:var(--blue);color:#fff;font-size:19px;min-height:54px;border-radius:16px}
+#gerr{color:#c0123f;font-weight:700;font-size:15px;min-height:1.4em;margin-top:8px}
 </style>
 </head>
 <body>
@@ -104,7 +116,7 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--i
 </section>
 <section class="priv"><div>
  <h2>ומה עם הפרטיות?</h2>
- <p>הקובץ נקרא ונספר בדפדפן שלך. כדי לכתוב את הדוח, קטע מהצ'אט נשלח ל-Gemini של גוגל לניתוח. אנחנו לא שומרים אותו, אבל במסלול החינמי גוגל עשויה להשתמש בו לשיפור המוצרים שלה.</p>
+ <p>הקובץ נקרא ונספר בדפדפן שלך. השם והטלפון שתשאירו נשמרים אצל מנהל האתר. כדי לכתוב את הדוח, קטע מהצ'אט נשלח ל-Gemini של גוגל לניתוח. אנחנו לא שומרים אותו, אבל במסלול החינמי גוגל עשויה להשתמש בו לשיפור המוצרים שלה.</p>
  <p>תעלו רק צ'אטים שאתם חלק מהם, ותחשבו פעמיים לפני ששולחים רוסט למי שעלול להיפגע.</p>
 </div></section>
 </div>
@@ -153,6 +165,20 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--i
  </div>
  <div class="page" id="page"><div class="in" id="pin"></div></div>
  <div class="foot"><button id="next">המשך ←</button></div>
+</div>
+
+<div id="gate" class="hide" role="dialog" aria-labelledby="gt">
+ <form id="gform" novalidate>
+  <h2 id="gt">רגע לפני הדוח 👀</h2>
+  <p>סקיבידי כבר קרא <b id="gcount"></b> הודעות. תשאיר פרטים והדוח נפתח.</p>
+  <label for="fn">שם פרטי</label><input type="text" id="fn" autocomplete="given-name" maxlength="60" required>
+  <label for="ln">שם משפחה</label><input type="text" id="ln" autocomplete="family-name" maxlength="60" required>
+  <label for="ph">מספר טלפון</label><input type="tel" id="ph" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="050-0000000" required>
+  <label class="ok"><input type="checkbox" id="agree" required><span>אני מסכים/ה שהשם והטלפון שלי יישמרו אצל מנהל האתר וייתכן שייצרו איתי קשר.</span></label>
+  <div id="gerr" role="alert"></div>
+  <button type="submit" id="gsub">לדוח שלי ←</button>
+  <button type="button" class="ghost" id="gcancel" style="width:100%;margin-top:8px;color:var(--mute)">ביטול</button>
+ </form>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -329,8 +355,8 @@ async function run(txt,demo){
   const msgs=parse(txt);
   if(msgs.length<5){status("לא מצאתי פה צ'אט של וואטסאפ. ייצאו שוב, בלי מדיה.");return}
   MSGS=msgs;S=stats(msgs);S.demo=!!demo;
-  $('#land').classList.add('hide');$('#rep').classList.remove('hide');show(0);
-  fetchReport();
+  if(demo)return openReport();
+  $('#gcount').textContent=fmt(S.total);$('#gerr').textContent='';$('#gate').classList.remove('hide');$('#fn').focus();
  }finally{busy=false}
 }
 async function readFile(f){
@@ -343,6 +369,24 @@ async function readFile(f){
   }else run(await f.text());
  }catch(e){status('לא הצלחתי לפתוח את הקובץ')}
 }
+const SB='https://xfogtiqrrdbpsfqvkmqy.supabase.co',SBK='sb_publishable_7Q6kErmXqKgA1GHib6yILw_rhZ1OW9I';
+function openReport(){$('#gate').classList.add('hide');$('#land').classList.add('hide');$('#rep').classList.remove('hide');show(0);fetchReport()}
+$('#gcancel').onclick=()=>{$('#gate').classList.add('hide');$('#file').value='';status('')};
+$('#gform').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const fn=$('#fn').value.trim(),ln=$('#ln').value.trim(),ph=$('#ph').value.trim(),err=$('#gerr');
+ if(!fn||!ln){err.textContent='צריך שם פרטי ושם משפחה';return}
+ if(!/^[0-9+\-\s()]{7,20}$/.test(ph)||ph.replace(/\D/g,'').length<9){err.textContent='מספר הטלפון לא תקין';return}
+ if(!$('#agree').checked){err.textContent='צריך לאשר את שמירת הפרטים';return}
+ err.textContent='';$('#gsub').disabled=true;$('#gsub').textContent='שומר…';
+ try{
+  const r=await fetch(SB+'/rest/v1/leads',{method:'POST',headers:{apikey:SBK,'content-type':'application/json',prefer:'return=minimal'},
+   body:JSON.stringify({first_name:fn,last_name:ln,phone:ph,chat_people:S.people.length,chat_messages:S.total})});
+  if(!r.ok)throw 0;
+  openReport();
+ }catch(_){err.textContent='משהו נתקע בשמירה. נסו שוב.'}
+ finally{$('#gsub').disabled=false;$('#gsub').textContent='לדוח שלי ←'}
+});
 const reset=()=>{$('#rep').classList.add('hide');$('#land').classList.remove('hide');$('#file').value='';status('');scrollTo(0,0)};
 $('#next').onclick=()=>cur===TOTAL-1?reset():show(cur+1);
 $('#prev').onclick=()=>cur===0?reset():show(cur-1);
