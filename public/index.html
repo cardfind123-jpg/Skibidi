@@ -289,6 +289,17 @@ select{width:100%;border-radius:16px;border:2px solid var(--line);background:#ff
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.chips button{background:var(--soft);font-weight:500;font-size:15px;min-height:40px;padding:6px 14px}
 .share{background:var(--soft);border-radius:22px;padding:18px;margin-bottom:16px}
 .share input{width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;font:15px Rubik,sans-serif;direction:ltr}
+.quiz .qq{background:var(--bub);border-radius:18px;padding:16px 18px;font-size:20px;line-height:1.5;margin:10px 0 16px;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qopts button{background:var(--soft);font-size:18px;min-height:56px;border-radius:16px;border:2px solid transparent}
+.qopts button.ok{background:#d6f7e5;border-color:#18a06a}.qopts button.no{background:#ffe0e6;border-color:#c0123f}
+.qopts button:disabled{opacity:1;cursor:default}
+.qmeta{display:flex;justify-content:space-between;color:var(--mute);font-weight:700;font-size:15px}
+.wheelw{position:relative;width:min(320px,86vw);margin:10px auto 0}
+.wheelw svg{width:100%;height:auto;display:block;transition:transform 4.2s cubic-bezier(.17,.67,.12,.99)}
+.wheelw .ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:28px solid var(--ink);z-index:2}
+.roast{background:var(--ink);color:#fff;border-radius:22px;padding:18px 20px;margin-top:18px;font-size:19px;min-height:60px}
+.roast b{color:var(--lime);font-family:"Secular One";font-weight:400;font-size:22px;display:block}
+.wa{background:#25d366;color:#fff}
 @media(max-width:420px){.two,.modes{grid-template-columns:1fr}}
 </style>
 <div id="rep" class="hide" role="dialog" aria-label="הדוח של סקיבידי">
@@ -455,6 +466,15 @@ function statsText(s){
  +(s.noTime?'\n(אין תאריכים בשיחה)':`\nסה"כ ${s.total} הודעות, ${s.from} עד ${s.to}. יום השיא: ${s.peakN} הודעות ב-${s.peakDate}. רצף: ${s.streak} ימים. השתיקה הארוכה: ${s.silence} ימים. ${s.latePct}% בלילה.`);
 }
 
+function makeQuiz(msgs,s){
+ const top=s.people.slice(0,6).map(p=>p.name);if(top.length<2)return[];
+ const pool=msgs.filter(m=>!m.media&&top.includes(m.who)&&m.body.length>=14&&m.body.length<=140&&!/^[\p{Extended_Pictographic}\s.!?חה]+$/u.test(m.body));
+ const pick=[],used=new Set();
+ for(let i=0;i<300&&pick.length<8&&pool.length;i++){const m=pool[Math.floor(Math.random()*pool.length)];if(used.has(m.body))continue;used.add(m.body);
+  const others=top.filter(n=>n!==m.who).sort(()=>Math.random()-.5).slice(0,3);
+  pick.push({q:m.body,a:m.who,opts:[m.who,...others].sort(()=>Math.random()-.5)})}
+ return pick;
+}
 /* ---------- state ---------- */
 let MSGS=null,S=null,R=null,CHAT='',ME='',THEM=ALL,CRUSH=false,DEMOF=false,SHARED=false,SHARE=null,QA=[];
 let PAGES=[],cur=0;
@@ -467,7 +487,7 @@ async function ingest(txt,demo){
  if(msgs.length<10){status(msgs.length?`זיהיתי רק ${msgs.length} הודעות. צריך לפחות 10 כדי שיהיה מה לנתח.`:"לא זיהיתי פה שיחה. בוואטסאפ: ייצוא צ'אט ← ללא מדיה. בהדבקה: כל הודעה בשורה, בפורמט שם: הודעה.",true);return}
  const names=new Set(msgs.map(m=>m.who));
  if(names.size<2){status('זיהיתי רק משתתף אחד. צריך לפחות שניים בשיחה.',true);return}
- MSGS=msgs;S=stats(msgs,noTime);CHAT=chatText(msgs);DEMOF=!!demo;R=null;QA=[];SHARE=null;
+ MSGS=msgs;S=stats(msgs,noTime);S.quiz=makeQuiz(msgs,S);CHAT=chatText(msgs);DEMOF=!!demo;R=null;QA=[];SHARE=null;
  status('');openSetup();
 }
 async function readFile(f){
@@ -616,19 +636,73 @@ function buildPages(){
    <h3 style="margin-top:22px">💚 סימנים בעד</h3><ul class="signs">${arr(c.signsFor).map(x=>`<li>${md(x)}</li>`).join('')}</ul>
    <h3>🚩 סימנים נגד / לא ברור</h3><ul class="signs">${arr(c.signsAgainst).map(x=>`<li>${md(x)}</li>`).join('')}</ul>
    ${c.advice?`<div class="alt" style="font-size:18px"><b>מה עכשיו?</b> ${md(c.advice)}</div>`:''}<p class="note">ניחוש מתוך טקסט בלבד. אנשים מורכבים יותר מצ'אט.</p>`});
+  if(arr(S.quiz).length)pg.push(quizPage);
+  if(S.people.length>=2)pg.push(wheelPage);
  }
+ if(!R&&arr(S.quiz).length)pg.push(quizPage);
  pg.push(()=>`${R&&R.closing?`<div class="final"><h3>מה אני באמת חושב</h3><div class="prose">${paras(R.closing)}</div></div>`:`<h2>זהו.</h2>`}
   ${!SHARED&&CHAT?`<div class="askbox"><h3>💬 לשאול את סקיבידי</h3><div class="chips">${['מי הכי מצחיק פה?','מי הכי נעלב?',THEM!==ALL?`מה ${THEM} חושב/ת עליי?`:'מי הכי מתאים להיות ראש הקבוצה?'].map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
    <div class="msgs" id="qa">${QA.map(x=>`<div class="qa ${x.r}">${x.r==='a'?md(x.t):esc(x.t)}</div>`).join('')}</div>
    <form class="askrow" id="askf"><input id="askq" placeholder="שאלה על השיחה…" maxlength="300" aria-label="שאלה לסקיבידי"><button class="blue" id="asks">שלח</button></form></div>`:''}
   ${!SHARED&&R?`<div class="share"><h3>🔗 לשתף את הדוח</h3><div id="shbox">${SHARE?shareHtml():`<p style="font-size:16px;margin:0 0 10px">הקישור יחשוף את כל הדוח, כולל ציטוטים מהשיחה, לכל מי שיקבל אותו. הוא נמחק לבד אחרי 30 יום.</p><button class="dark" id="mkshare">אני מבין/ה, צור קישור</button>`}</div><div class="err" id="sherr"></div></div>`:''}
-  <div class="row" style="justify-content:center"><button class="ghost" id="newchat">נתח שיחה נוספת</button></div>`);
+  <div class="row" style="justify-content:center"><button class="wa" id="wasend">📲 לשלוח בוואטסאפ</button><button class="ghost" id="newchat">נתח שיחה נוספת</button></div>`);
  return pg;
 }
 function focusPeople(){const a=P(ME);if(THEM===ALL)return S.people.slice(0,4).sort((x,y)=>(y.name===ME)-(x.name===ME));return [a,P(THEM)].filter(Boolean)}
 const shareHtml=()=>`<input readonly value="${esc(location.origin+'/?s='+SHARE.id)}" id="shurl" aria-label="קישור שיתוף"><div class="row"><button class="blue" id="shcopy">העתקת הקישור</button><button class="ghost" id="shdel" style="color:#c0123f">מחיקת הקישור</button></div>`;
 
-function openReport(){PAGES=buildPages();show1('rep');show(0)}
+let QZ={i:0,score:0,ans:null};
+function quizPage(){
+ const q=arr(S.quiz);if(!q.length)return '';
+ if(QZ.i>=q.length){const t=q.length;return `<div class="cover quiz"><div class="sect"><div class="ic">🧠</div></div><h2>יצא לך ${QZ.score} מתוך ${t}</h2>
+  <p class="bl">${QZ.score===t?'מכיר/ה את כולם בעל פה. מפחיד.':QZ.score>=t/2?'לא רע בכלל. אתה באמת קורא את הקבוצה.':'אתה בטוח שאתה בקבוצה הזאת?'}</p>
+  <div class="row" style="justify-content:center"><button class="wa" id="qwa">📲 לאתגר את הקבוצה</button><button class="ghost" id="qagain">עוד סיבוב</button></div></div>`}
+ const x=q[QZ.i];
+ return `<div class="quiz"><div class="sect"><div class="ic">🧠</div><h2>מי אמר את זה?</h2></div>
+  <div class="qmeta"><span>שאלה ${QZ.i+1} מתוך ${q.length}</span><span>ניקוד: ${QZ.score}</span></div>
+  <div class="qq">${esc(x.q)}</div>
+  <div class="qopts">${x.opts.map(o=>`<button type="button" data-qa="${esc(o)}" class="${QZ.ans?(o===x.a?'ok':o===QZ.ans?'no':''):''}" ${QZ.ans?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+  ${QZ.ans?`<p style="text-align:center;font-weight:700;font-size:19px">${QZ.ans===x.a?'✓ נכון!':`✗ זה היה ${esc(x.a)}`}</p><button class="blue" id="qnext" style="width:100%">${QZ.i+1<q.length?'לשאלה הבאה':'לתוצאה'}</button>`:''}</div>`;
+}
+function wireQuiz(){
+ document.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{if(QZ.ans)return;const x=S.quiz[QZ.i];QZ.ans=b.dataset.qa;if(QZ.ans===x.a)QZ.score++;rerender()});
+ const n=$('#qnext');if(n)n.onclick=()=>{QZ.i++;QZ.ans=null;rerender()};
+ const a=$('#qagain');if(a)a.onclick=()=>{if(MSGS)S.quiz=makeQuiz(MSGS,S);QZ={i:0,score:0,ans:null};rerender()};
+ const w=$('#qwa');if(w)w.onclick=()=>wa(`🧠 עשיתי את החידון "מי אמר את זה?" על הקבוצה שלנו ויצא לי ${QZ.score} מתוך ${S.quiz.length}.\nמי מנצח אותי? 👇\n`+(SHARE?location.origin+'/?s='+SHARE.id:location.origin));
+}
+function roastList(){const r=arr(R&&R.roasts).filter(x=>x&&x.name&&x.line);if(r.length>=2)return r.slice(0,10);
+ return arr(R&&R.lineup).filter(x=>x.name).slice(0,10).map(x=>({name:x.name,line:x.tag+'. '+(x.text||'')}))}
+let WROT=0,WRES=null;
+function wheelPage(){
+ const L=roastList();if(L.length<2)return `<h2>גלגל הרוסט</h2><p class="bl">אין מספיק חומר לגלגל הפעם.</p>`;
+ const n=L.length,cx=160,r=150,cols=['#2f5bff','#ff4d6d','#d7ff3a','#18a06a','#f5a524','#b48cff','#16b6c9','#ff8a3d','#9bd65a','#fcc5d3'];
+ let seg='';for(let i=0;i<n;i++){const a0=(i/n)*2*Math.PI-Math.PI/2,a1=((i+1)/n)*2*Math.PI-Math.PI/2;
+  const x0=cx+r*Math.cos(a0),y0=cx+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cx+r*Math.sin(a1);const am=(a0+a1)/2;
+  const tx=cx+r*.62*Math.cos(am),ty=cx+r*.62*Math.sin(am);const fill=cols[i%cols.length];const ink=['#d7ff3a','#9bd65a','#fcc5d3','#f5a524'].includes(fill)?'#16141f':'#fff';
+  const nm=L[i].name.length>9?L[i].name.slice(0,8)+'…':L[i].name;
+  seg+=`<path d="M${cx},${cx} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${fill}" stroke="#fff" stroke-width="3"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="${ink}" font-family="Rubik" font-weight="800" font-size="${n>7?13:16}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${(am*180/Math.PI+90).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${esc(nm)}</text>`}
+ return `<div class="sect"><div class="ic">🎡</div><h2>גלגל הרוסט</h2></div><p style="text-align:center;margin-top:-6px">מסובבים, ומי שהגלגל עוצר עליו חוטף.</p>
+  <div class="wheelw"><div class="ptr" aria-hidden="true"></div><svg id="wheel" viewBox="0 0 320 320" role="img" aria-label="גלגל עם שמות המשתתפים" style="transform:rotate(${WROT}deg)">${seg}<circle cx="160" cy="160" r="28" fill="#16141f"/><text x="160" y="161" fill="#d7ff3a" font-family="Secular One" font-size="13" text-anchor="middle" dominant-baseline="middle">סקיבידי</text></svg></div>
+  <button class="dark go" id="spin" style="margin-top:20px">🎡 לסובב!</button>
+  <div class="roast" id="roastout" aria-live="polite">${WRES?`<b>${esc(WRES.name)}</b>${md(WRES.line)}`:'<span style="color:#cfcde0">הגלגל מחכה…</span>'}</div>`;
+}
+function wireWheel(){
+ const b=$('#spin');if(!b)return;
+ b.onclick=()=>{const L=roastList(),n=L.length;const k=Math.floor(Math.random()*n);
+  const target=360-(k+.5)/n*360;WROT=WROT-(WROT%360)+360*5+target;
+  b.disabled=true;$('#roastout').innerHTML='<span style="color:#cfcde0">מסתובב…</span>';
+  $('#wheel').style.transform=`rotate(${WROT}deg)`;
+  const done=()=>{WRES=L[k];$('#roastout').innerHTML=`<b>${esc(WRES.name)}</b>${md(WRES.line)}`;b.disabled=false;b.textContent='🎡 עוד סיבוב'};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)done();else setTimeout(done,4300)};
+}
+function wa(text){const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(text);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function waReport(){
+ const aw=arr(R&&R.awards).slice(0,4).map(a=>`${a.emoji||'🏆'} ${a.award}: ${a.winner}`).join('\n');
+ const link=SHARE?location.origin+'/?s='+SHARE.id:'';
+ return `👀 מה סקיבידי חושב על הצ'אט שלנו:\n\n${String(R&&R.bottomLine||'').replace(/\*\*/g,'')}`+(aw?`\n\n${aw}`:'')+(link?`\n\nהדוח המלא: ${link}`:'')+`\n\nלנתח את הצ'אט שלכם: ${location.origin}`;
+}
+function rerender(){const y=$('#page').scrollTop;$('#pin').innerHTML=PAGES[cur]();$('#page').scrollTop=y;wirePage()}
+function openReport(){QZ={i:0,score:0,ans:null};WROT=0;WRES=null;PAGES=buildPages();show1('rep');show(0)}
 function show(i){
  cur=Math.max(0,Math.min(PAGES.length-1,i));
  $('#pin').innerHTML=PAGES[cur]();$('#page').scrollTop=0;
@@ -642,6 +716,8 @@ function wirePage(){
  const mk=$('#mkshare');if(mk)mk.onclick=makeShare;
  wireShare();
  const nc=$('#newchat');if(nc)nc.onclick=reset;
+ wireQuiz();wireWheel();
+ const ws=$('#wasend');if(ws)ws.onclick=()=>wa(R?waReport():`👀 בדקתי את הצ'אט שלנו בסקיבידי: ${location.origin}`);
 }
 function wireShare(){
  const c=$('#shcopy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText($('#shurl').value);c.textContent='הועתק!'}catch(_){$('#shurl').select()}};
