@@ -123,7 +123,7 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:2px solid var(--l
 <section class="priv"><div class="wrap">
  <h2>פרטיות, בקצרה</h2>
  <p>האתר לא מתחבר לחשבונות שלכם. הוא מנתח רק את הטקסט שהעליתם. הקובץ נקרא ונספר בדפדפן, ולצורך הדוח קטע מהשיחה נשלח ל-Gemini של גוגל. אנחנו לא שומרים את השיחה. במסלול החינמי גוגל עשויה להשתמש בטקסט לשיפור המוצרים שלה.</p>
- <p>הדוח פרטי כברירת מחדל ונמחק כשסוגרים את הדף. קישור שיתוף נוצר רק אם לוחצים על זה במפורש, ואפשר למחוק אותו. השם והטלפון שמשאירים לפני הדוח נשמרים אצל מנהל האתר.</p>
+ <p>הדוח פרטי כברירת מחדל ונמחק כשסוגרים את הדף. קישור שיתוף נוצר רק אם לוחצים על זה במפורש, ואפשר למחוק אותו. השם והטלפון שמשאירים לפני הדוח נשמרים לפי <a href="/privacy.html" style="color:var(--lime)">מדיניות הפרטיות</a>.</p>
  <p>תעלו רק שיחות שאתם חלק מהן, ותחשבו פעמיים לפני ששולחים רוסט למי שעלול להיפגע.</p>
 </div></section>
 </div>
@@ -184,7 +184,7 @@ select{width:100%;border-radius:16px;border:2px solid var(--line);background:#ff
   <label for="fn">שם פרטי</label><input type="text" id="fn" autocomplete="given-name" maxlength="60">
   <label for="ln">שם משפחה</label><input type="text" id="ln" autocomplete="family-name" maxlength="60">
   <label for="ph">מספר טלפון</label><input type="tel" id="ph" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="050-0000000">
-  <label class="ok"><input type="checkbox" id="agree"><span>אני מסכים/ה שהשם והטלפון שלי יישמרו אצל מנהל האתר וייתכן שייצרו איתי קשר.</span></label>
+  <label class="ok"><input type="checkbox" id="agree"><span>אני מסכים/ה לשמירת הפרטים שלי לפי <a href="/privacy.html" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">מדיניות הפרטיות</a>.</span></label>
   <div class="err" id="gerr" role="alert"></div>
   <button type="submit" class="blue" id="gsub">לדוח שלי ←</button>
   <button type="button" class="ghost" id="gcancel" style="width:100%;margin-top:8px;color:var(--mute)">ביטול</button>
@@ -305,6 +305,17 @@ select{width:100%;border-radius:16px;border:2px solid var(--line);background:#ff
 .roast{background:var(--ink);color:#fff;border-radius:22px;padding:18px 20px;margin-top:18px;font-size:19px;min-height:60px}
 .roast b{color:var(--lime);font-family:"Secular One";font-weight:400;font-size:22px;display:block}
 .wa{background:#25d366;color:#fff}
+.typo{background:#fff8;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:18px}.typo s{opacity:.75}.typo small{opacity:.7}
+.aw.hid{all:unset;box-sizing:border-box;display:block;background:var(--ink);color:#fff;border-radius:22px;padding:18px;cursor:pointer;text-align:right;border:3px dashed var(--lime);position:relative;overflow:hidden}
+.aw.hid:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.aw.hid .q{display:block;font-style:normal;font-weight:800;font-size:19px;color:#fff}.aw.hid span{color:#cfcde0;font-size:14px}
+.aw.roll{animation:shake .12s linear infinite}.aw.roll .q{animation:pulse .3s infinite}
+@keyframes shake{25%{transform:translate(2px,-1px) rotate(.6deg)}75%{transform:translate(-2px,1px) rotate(-.6deg)}}
+.aw.won{animation:pop .5s cubic-bezier(.2,1.6,.4,1);position:relative;overflow:hidden}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.cf{position:absolute;top:40%;left:50%;font-size:22px;pointer-events:none;animation:cf 1.1s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+
 @media(max-width:420px){.two,.modes{grid-template-columns:1fr}}
 </style>
 <div id="rep" class="hide" role="dialog" aria-label="הדוח של סקיבידי">
@@ -339,6 +350,7 @@ select{width:100%;border-radius:16px;border:2px solid var(--line);background:#ff
    <div class="hd"><div><span class="bigN" id="an">0</span> השאירו פרטים</div>
     <div style="display:flex;gap:8px"><button class="dark" id="acopy" style="font-size:15px">העתקה</button><button class="blue" id="aref" style="font-size:15px">רענון</button></div></div>
    <div class="box"><input id="aq" placeholder="חיפוש לפי שם או טלפון" aria-label="חיפוש"><div id="alist"></div><div id="acp" class="note"></div></div>
+   <div class="box" style="margin-top:16px"><h3 style="margin:0 0 6px">📮 בקשות פרטיות <span id="rqn" class="note"></span></h3><div id="rqlist"></div></div>
   </div>
  </div>
 </div>
@@ -419,8 +431,10 @@ function parse(txt){
    if(p)res.push({t:new Date(base.getTime()+res.length*60000),who:p[1].trim(),body:p[2].trim()});
    else if(res.length&&line.trim())res[res.length-1].body+='\n'+line.trim()}
  }
- res=res.filter(x=>x.who&&!isNaN(x.t)&&!SYS.test(x.body)).map(x=>({...x,media:MEDIA.test(x.body),voice:VOICE.test(x.body)}));
- return{msgs:res,noTime};
+ const DELRX=/^(This message was deleted|You deleted this message|ההודעה (הזו |הזאת )?נמחקה|מחקת את ההודעה (הזו|הזאת)|הודעה זו נמחקה)\.?$/i;
+ const deleted=res.filter(x=>x.who&&DELRX.test(x.body.trim())).map(x=>x.who);
+ res=res.filter(x=>x.who&&!isNaN(x.t)&&!SYS.test(x.body)&&!DELRX.test(x.body.trim())).map(x=>({...x,media:MEDIA.test(x.body),voice:VOICE.test(x.body)}));
+ return{msgs:res,noTime,deleted};
 }
 
 /* ---------- stats ---------- */
@@ -481,7 +495,7 @@ function chatText(msgs){
 }
 function statsText(s){
  return s.people.slice(0,10).map(p=>`${p.name}: ${p.n} הודעות, פתח/ה שיחה ${p.starts} פעמים${p.rep!=null?`, זמן תגובה חציוני ${Math.round(p.rep)} דק'`:''}, ${p.wpm} מילים להודעה, ${p.voice} קוליות, צחק ${p.laughN} פעמים, מילים נפוצות: ${p.words.join(', ')}, אימוג'ים: ${p.emo.join(' ')}`).join('\n')
- +`\nזוגות שמדברים הכי הרבה: ${s.pairs.slice(0,6).map(p=>`${p.a}↔${p.b} (${p.c})`).join(', ')}`
+ +(arr(s.deleted).length?`\nהודעות שנמחקו: ${s.deleted.map(d=>`${d.name} ${d.c}`).join(', ')}`:'')+`\nזוגות שמדברים הכי הרבה: ${s.pairs.slice(0,6).map(p=>`${p.a}↔${p.b} (${p.c})`).join(', ')}`
  +(s.noTime?'\n(אין תאריכים בשיחה)':`\nסה"כ ${s.total} הודעות, ${s.from} עד ${s.to}. יום השיא: ${s.peakN} הודעות ב-${s.peakDate}. רצף: ${s.streak} ימים. השתיקה הארוכה: ${s.silence} ימים. ${s.latePct}% בלילה.`);
 }
 
@@ -495,18 +509,18 @@ function makeQuiz(msgs,s){
  return pick;
 }
 /* ---------- state ---------- */
-let MSGS0=null,NT=false,NAMES={},MSGS=null,S=null,R=null,CHAT='',ME='',THEM=ALL,CRUSH=false,DEMOF=false,SHARED=false,SHARE=null,QA=[];
+let DEL0=[],MSGS0=null,NT=false,NAMES={},MSGS=null,S=null,R=null,CHAT='',ME='',THEM=ALL,CRUSH=false,DEMOF=false,SHARED=false,SHARE=null,QA=[];
 let PAGES=[],cur=0;
 const show1=id=>{for(const x of ['land','setup','load','rep'])$('#'+x).classList.toggle('hide',x!==id);if(id==='land')scrollTo(0,0)};
 
 /* ---------- landing ---------- */
 $('#start').onclick=()=>$('#upload').scrollIntoView();
 async function ingest(txt,demo){
- const {msgs,noTime}=parse(txt);
+ const {msgs,noTime,deleted}=parse(txt);
  if(msgs.length<10){status(msgs.length?`זיהיתי רק ${msgs.length} הודעות. צריך לפחות 10 כדי שיהיה מה לנתח.`:"לא זיהיתי פה שיחה. בוואטסאפ: ייצוא צ'אט ← ללא מדיה. בהדבקה: כל הודעה בשורה, בפורמט שם: הודעה.",true);return}
  const names=new Set(msgs.map(m=>m.who));
  if(names.size<2){status('זיהיתי רק משתתף אחד. צריך לפחות שניים בשיחה.',true);return}
- MSGS0=msgs;NT=noTime;NAMES={};recompute();DEMOF=!!demo;R=null;QA=[];SHARE=null;
+ MSGS0=msgs;NT=noTime;DEL0=deleted;NAMES={};recompute();DEMOF=!!demo;R=null;QA=[];SHARE=null;
  status('');openSetup();
 }
 async function readFile(f){
@@ -532,6 +546,7 @@ $('#demo').onclick=()=>ingest(DEMO,true);
 /* ---------- setup ---------- */
 function recompute(){
  MSGS=MSGS0.map(m=>({...m,who:NAMES[m.who]||m.who}));S=stats(MSGS,NT);S.quiz=makeQuiz(MSGS,S);CHAT=chatText(MSGS);
+ const dc={};for(const w of DEL0){const n=NAMES[w]||w;dc[n]=(dc[n]||0)+1}S.deleted=Object.entries(dc).map(([name,c])=>({name,c})).sort((a,b)=>b.c-a.c);
 }
 const cleanName=n=>n.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/\s+/g,' ').trim();
 function drawNames(){
@@ -656,6 +671,14 @@ function buildPages(){
   return `<h2>מי מדבר עם מי.</h2><p class="note">כמה פעמים אחד ענה לשני תוך חצי שעה</p>
   <div class="tile sky">${S.pairs.slice(0,8).map(x=>`<div class="pair"><span class="nm">${esc(x.a)} ↔ ${esc(x.b)}</span><span class="c">${fmt(x.c)}</span><div class="bar"><i style="width:${x.c/mx*100}%"></i></div></div>`).join('')}</div>
   <h3>החבר הכי טוב של כל אחד בצ'אט</h3><ul class="bff">${bff.map(x=>`<li><b>${esc(x.p)}</b> ← הכי הרבה מדבר/ת עם <b>${esc(x.f)}</b></li>`).join('')}</ul>`});
+
+ const hasDet=()=>arr(S.deleted).length||(R&&R.typos&&arr(R.typos.examples).length);
+ pg.push(()=>{if(!hasDet())return '';const d=arr(S.deleted),mx=d.length?d[0].c:1,t=R&&R.typos;return `<div class="sect"><div class="ic">🕵️</div><h2>החוקר הפרטי</h2></div>
+  ${d.length?`<div class="tile rose"><h3>🗑️ המוחק הסדרתי</h3><p style="margin:0 0 6px"><b>${esc(d[0].name)}</b> מחק/ה ${fmt(d[0].c)} הודעות. מה היה שם? רק אלוהים ושרתי וואטסאפ יודעים.</p>
+   ${d.slice(0,6).map(x=>`<div class="pair"><span class="nm">${esc(x.name)}</span><span class="c">${fmt(x.c)}</span><div class="bar"><i style="width:${x.c/mx*100}%;background:var(--roseI)"></i></div></div>`).join('')}</div>`
+   :`<div class="tile mint"><h3>🗑️ המוחק הסדרתי</h3><p style="margin:0">אף אחד לא מחק פה כלום. קבוצה ישרה, או שמחקו טוב מדי.</p></div>`}
+  ${t&&arr(t.examples).length?`<div class="tile sun"><h3>✍️ מלך שגיאות הכתיב</h3><div class="num" style="font-size:clamp(34px,9vw,48px)">${esc(t.king)}</div><p>${md(t.text)}</p>
+   ${arr(t.examples).slice(0,5).map(x=>`<div class="typo"><s>${esc(x.wrong)}</s> ← <b>${esc(x.right)}</b>${x.who?`<small> · ${esc(x.who)}</small>`:''}</div>`).join('')}</div>`:''}`});
  if(R){
   pg.push(()=>`<div class="prose">${paras(R.intro)}${paras(R.dynamics)}</div>`);
   if(arr(R.stories).length)pg.push(()=>arr(R.stories).map(st=>`<div class="sect"><div class="ic">${esc(st.emoji||'🎬')}</div><h2>${esc(st.title)}</h2></div><div class="prose">${blocks(st.blocks)}</div>`).join(''));
@@ -668,7 +691,11 @@ function buildPages(){
   if(arr(R.lineup).length)pg.push(()=>`<div class="sect"><div class="ic">👑</div><h2>${esc(R.lineupTitle||'מסדר זיהוי')}</h2></div>
    <ul class="lineup">${arr(R.lineup).map((f,i)=>`<li><button data-go="lp${i}"><span><b>${esc(f.name)}</b> <span class="t">— ${esc(f.tag)}</span></span></button></li>`).join('')}</ul>
    ${arr(R.lineup).map((f,i)=>`<div class="file" id="lp${i}"><h3>${i+1}. ${esc(f.name)}</h3><div class="tt">${esc(f.tag)}</div><div class="prose">${paras(f.text)}</div>${f.quote?`<div class="bub">${esc(f.quote)}</div>`:''}</div>`).join('')}`);
-  if(arr(R.awards).length)pg.push(()=>`<div class="sect"><div class="ic">🏆</div><h2>הפרסים</h2></div><div class="awards">${arr(R.awards).map(a=>`<div class="aw"><div class="e" aria-hidden="true">${esc(a.emoji||'🏆')}</div><b>${esc(a.award)}</b><em>${esc(a.winner)}</em><span>${esc(a.why)}</span></div>`).join('')}</div>`);
+  if(arr(R.awards).length)pg.push(()=>{const A=arr(R.awards),all=A.every((_,i)=>REV.has(i));return `<div class="sect"><div class="ic">🏆</div><h2>טקס הפרסים</h2></div>
+   ${all?'':'<p style="text-align:center;margin-top:-6px">לחצו על כל פרס כדי לחשוף את הזוכה.</p>'}
+   <div class="awards">${A.map((a,i)=>REV.has(i)?`<div class="aw won"><div class="e" aria-hidden="true">${esc(a.emoji||'🏆')}</div><b>${esc(a.award)}</b><em>${esc(a.winner)}</em><span>${esc(a.why)}</span></div>`
+    :`<button type="button" class="aw hid" data-rev="${i}" aria-label="לחשוף: ${esc(a.award)}"><div class="e" aria-hidden="true">${esc(a.emoji||'🏆')}</div><b>${esc(a.award)}</b><em class="q">🥁 והזוכה הוא…</em><span>לחצו לחשיפה</span></button>`).join('')}</div>
+   ${all?'':`<div class="row" style="justify-content:center"><button class="ghost" id="revall">לחשוף הכול</button></div>`}`});
   if(CRUSH&&R.crush)pg.push(()=>{const c=R.crush;return `<div class="cover"><div class="ring crushring" style="--v:${pct(c.score)}"><div>${pct(c.score)}%<small>💘 בעניין?</small></div></div>
    <h2>${esc(THEM)} בעניין שלך?</h2><div class="bl">${md(c.verdict)}</div></div>
    <h3 style="margin-top:22px">💚 סימנים בעד</h3><ul class="signs">${arr(c.signsFor).map(x=>`<li>${md(x)}</li>`).join('')}</ul>
@@ -684,7 +711,7 @@ function buildPages(){
    <form class="askrow" id="askf"><input id="askq" placeholder="שאלה על השיחה…" maxlength="300" aria-label="שאלה לסקיבידי"><button class="blue" id="asks">שלח</button></form></div>`:''}
   ${!SHARED&&R?`<div class="share"><h3>🔗 לשתף את הדוח</h3><div id="shbox">${SHARE?shareHtml():`<p style="font-size:16px;margin:0 0 10px">הקישור יחשוף את כל הדוח, כולל ציטוטים מהשיחה, לכל מי שיקבל אותו. הוא נמחק לבד אחרי 30 יום.</p><button class="dark" id="mkshare">אני מבין/ה, צור קישור</button>`}</div><div class="err" id="sherr"></div></div>`:''}
   <div class="row" style="justify-content:center"><button class="wa" id="wasend">📲 לשלוח בוואטסאפ</button><button class="ghost" id="newchat">נתח שיחה נוספת</button></div>`);
- return pg;
+ return pg.filter(f=>{try{return f()!==''}catch(_){return false}});
 }
 function focusPeople(){const a=P(ME);if(THEM===ALL)return S.people.slice(0,4).sort((x,y)=>(y.name===ME)-(x.name===ME));return [a,P(THEM)].filter(Boolean)}
 const shareHtml=()=>`<input readonly value="${esc(location.origin+'/?s='+SHARE.id)}" id="shurl" aria-label="קישור שיתוף"><div class="row"><button class="blue" id="shcopy">העתקת הקישור</button><button class="ghost" id="shdel" style="color:#c0123f">מחיקת הקישור</button></div>`;
@@ -740,7 +767,26 @@ function waReport(){
  return `👀 מה סקיבידי חושב על הצ'אט שלנו:\n\n${String(R&&R.bottomLine||'').replace(/\*\*/g,'')}`+(aw?`\n\n${aw}`:'')+(link?`\n\nהדוח המלא: ${link}`:'')+`\n\nלנתח את הצ'אט שלכם: ${location.origin}`;
 }
 function rerender(){const y=$('#page').scrollTop;$('#pin').innerHTML=PAGES[cur]();$('#page').scrollTop=y;wirePage()}
-function openReport(){QZ={i:0,score:0,ans:null};WROT=0;WRES=null;PAGES=buildPages();show1('rep');show(0)}
+let REV=new Set(),actx=null;
+function drum(ms){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t0=actx.currentTime;const n=Math.floor(ms/55);
+ for(let i=0;i<n;i++){const b=actx.createBuffer(1,2200,actx.sampleRate),d=b.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/d.length,3);
+  const s=actx.createBufferSource(),g=actx.createGain(),f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=900;g.gain.value=.25+.35*(i/n);
+  s.buffer=b;s.connect(f);f.connect(g);g.connect(actx.destination);s.start(t0+i*.055)}
+ const o=actx.createOscillator(),g2=actx.createGain();o.type='triangle';o.frequency.value=110;g2.gain.setValueAtTime(.5,t0+ms/1000);g2.gain.exponentialRampToValueAtTime(.001,t0+ms/1000+.6);o.connect(g2);g2.connect(actx.destination);o.start(t0+ms/1000);o.stop(t0+ms/1000+.7)}catch(_){}}
+function confetti(el){const em=['🎉','✨','🎊','⭐','🏆'];for(let i=0;i<16;i++){const s=document.createElement('span');s.className='cf';s.textContent=em[i%em.length];
+ s.style.setProperty('--x',(Math.random()*240-120)+'px');s.style.setProperty('--y',(Math.random()*-160-20)+'px');s.style.setProperty('--r',(Math.random()*540-270)+'deg');el.appendChild(s);setTimeout(()=>s.remove(),1200)}}
+function reveal(i,fast){
+ const btn=document.querySelector(`[data-rev="${i}"]`);if(!btn||btn.disabled)return;btn.disabled=true;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches,ms=fast||still?0:1700;
+ if(ms){btn.classList.add('roll');btn.querySelector('.q').textContent='🥁 טררררר…';drum(ms)}
+ setTimeout(()=>{REV.add(i);const a=arr(R.awards)[i];const d=document.createElement('div');d.className='aw won';
+  d.innerHTML=`<div class="e" aria-hidden="true">${esc(a.emoji||'🏆')}</div><b>${esc(a.award)}</b><em>${esc(a.winner)}</em><span>${esc(a.why)}</span>`;
+  btn.replaceWith(d);if(!still)confetti(d);
+  if(arr(R.awards).every((_,k)=>REV.has(k))){const ra=$('#revall');if(ra)ra.parentElement.remove()}},ms);
+}
+function wireAwards(){document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>reveal(+b.dataset.rev));
+ const ra=$('#revall');if(ra)ra.onclick=()=>{document.querySelectorAll('[data-rev]').forEach(b=>reveal(+b.dataset.rev,true))}}
+function openReport(){QZ={i:0,score:0,ans:null};REV=new Set();WROT=0;WRES=null;PAGES=buildPages();show1('rep');show(0)}
 function show(i){
  cur=Math.max(0,Math.min(PAGES.length-1,i));
  $('#pin').innerHTML=PAGES[cur]();$('#page').scrollTop=0;
@@ -754,7 +800,7 @@ function wirePage(){
  const mk=$('#mkshare');if(mk)mk.onclick=makeShare;
  wireShare();
  const nc=$('#newchat');if(nc)nc.onclick=reset;
- wireQuiz();wireWheel();
+ wireQuiz();wireWheel();wireAwards();
  const ws=$('#wasend');if(ws)ws.onclick=()=>wa(R?waReport():`👀 בדקתי את הצ'אט שלנו בסקיבידי: ${location.origin}`);
 }
 function wireShare(){
@@ -807,6 +853,9 @@ document.querySelector('.mascot').addEventListener('click',()=>{const n=Date.now
 async function aload(){
  const r=await fetch(SB+'/rest/v1/rpc/admin_leads',{method:'POST',headers:sbh,body:JSON.stringify({pass:APASS})});
  if(!r.ok)throw 0;AROWS=await r.json();adraw();
+ try{const q=await fetch(SB+'/rest/v1/rpc/admin_requests',{method:'POST',headers:sbh,body:JSON.stringify({pass:APASS})});const rows=q.ok?await q.json():[];
+  const K={delete:'מחיקת פרטים',access:'עיון במידע',fix:'תיקון פרטים'};$('#rqn').textContent=rows.length?`(${rows.length})`:'';
+  $('#rqlist').innerHTML=rows.map(x=>{const d=new Date(x.created_at),tel=String(x.phone).replace(/[^\d+]/g,'');return `<div class="ld"><b>${esc(K[x.kind]||x.kind)} · ${esc(x.full_name)}</b><a href="tel:${esc(tel)}">${esc(x.phone)}</a><small>${d.toLocaleDateString('he-IL')}${x.note?` · ${esc(x.note)}`:''}</small></div>`}).join('')||'<p class="note">אין בקשות.</p>'}catch(_){}
 }
 function adraw(){
  const q=$('#aq').value.trim(),f=AROWS.filter(x=>!q||`${x.first_name} ${x.last_name} ${x.phone}`.includes(q));
