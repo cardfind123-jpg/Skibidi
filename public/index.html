@@ -103,7 +103,7 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:2px solid var(--l
   <label class="drop" id="drop">
    <input type="file" id="file">
    <b>גוררים לכאן קובץ, או לוחצים לבחירה</b>
-   <small>קובץ ‎.zip או ‎.txt מ"ייצוא צ'אט" בוואטסאפ</small>
+   <small>קובץ ‎.zip או ‎.txt מ"ייצוא צ'אט" בוואטסאפ, עם מדיה או בלי</small>
   </label>
   <div class="or">או מדביקים את השיחה (אינסטגרם, iMessage, טלגרם, מסנג'ר…)</div>
   <textarea id="pasted" placeholder="נועה: מי בא מחר?&#10;אורי: אני!!!" aria-label="הדבקת שיחה"></textarea>
@@ -111,7 +111,7 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:2px solid var(--l
   <div id="status" role="status"></div>
   <div class="guide">
    <h3 style="font-size:24px">איך מייצאים צ'אט?</h3>
-   <details><summary>וואטסאפ באייפון</summary><ol><li>פותחים את הצ'אט ולוחצים על השם למעלה.</li><li>גוללים למטה ← <b>ייצוא צ'אט</b> ← <b>ללא מדיה</b>.</li><li>בוחרים <b>שמירה בקבצים</b>, ומעלים כאן את ה-zip.</li></ol></details>
+   <details><summary>וואטסאפ באייפון</summary><ol><li>פותחים את הצ'אט ולוחצים על השם למעלה.</li><li>גוללים למטה ← <b>ייצוא צ'אט</b> ← <b>ללא מדיה</b> (יותר מהיר, אבל גם עם מדיה עובד).</li><li>בוחרים <b>שמירה בקבצים</b>, ומעלים כאן את ה-zip.</li></ol></details>
    <details><summary>וואטסאפ באנדרואיד</summary><ol><li>פותחים את הצ'אט ← ⋮ למעלה ← <b>עוד</b> ← <b>ייצוא צ'אט</b>.</li><li>בוחרים <b>ללא מדיה</b> ושומרים לקבצים או לדרייב.</li><li>מעלים כאן את קובץ ה-txt.</li></ol></details>
    <details><summary>אינסטגרם</summary><ol><li>פותחים את השיחה, לוחצים לחיצה ארוכה על הודעה ← <b>העתק</b> (אפשר כמה פעמים).</li><li>מדביקים כאן, כל הודעה בשורה: <b>שם: הודעה</b>.</li><li>לשיחות ארוכות: הגדרות ← מרכז חשבונות ← הורדת המידע שלך, ומדביקים מתוך הקובץ.</li></ol></details>
    <details><summary>iMessage</summary><ol><li>במק: פותחים את השיחה בהודעות, מסמנים הכול (⌘A) ומעתיקים.</li><li>באייפון: לחיצה ארוכה על הודעה ← <b>עוד</b> ← מסמנים הודעות ← מעתיקים.</li><li>מדביקים כאן.</li></ol></details>
@@ -523,20 +523,58 @@ async function ingest(txt,demo){
  MSGS0=msgs;NT=noTime;DEL0=deleted;NAMES={};recompute();DEMOF=!!demo;R=null;QA=[];SHARE=null;
  status('');openSetup();
 }
+/* read only the chat .txt out of a zip, without loading the photos/videos into memory */
+async function zipChatText(f){
+ const rd=async(o,n)=>new DataView(await f.slice(o,o+n).arrayBuffer());
+ const tailN=Math.min(f.size,66000);const tail=await rd(f.size-tailN,tailN);
+ let e=-1;for(let i=tailN-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('no eocd');
+ let cdCount=tail.getUint16(e+10,true),cdSize=tail.getUint32(e+12,true),cdOff=tail.getUint32(e+16,true);
+ if(cdOff===0xFFFFFFFF||cdCount===0xFFFF){ /* zip64 */
+  const L=e-20;if(L<0||tail.getUint32(L,true)!==0x07064b50)throw new Error('no zip64');
+  const z64off=Number(tail.getBigUint64(L+8,true));const z=await rd(z64off,56);
+  cdCount=Number(z.getBigUint64(32,true));cdSize=Number(z.getBigUint64(40,true));cdOff=Number(z.getBigUint64(48,true));
+ }
+ const cd=await rd(cdOff,cdSize);const dec=new TextDecoder();const ents=[];
+ for(let p=0,k=0;k<cdCount&&p+46<=cdSize;k++){
+  if(cd.getUint32(p,true)!==0x02014b50)break;
+  const method=cd.getUint16(p+10,true);let csize=cd.getUint32(p+20,true),usize=cd.getUint32(p+24,true);
+  const nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true);let loff=cd.getUint32(p+42,true);
+  const name=dec.decode(new Uint8Array(cd.buffer,cd.byteOffset+p+46,nl));
+  let q=p+46+nl;const xe=q+xl;
+  while(q+4<=xe){const id=cd.getUint16(q,true),sz=cd.getUint16(q+2,true);
+   if(id===1){let r=q+4;if(usize===0xFFFFFFFF){usize=Number(cd.getBigUint64(r,true));r+=8}if(csize===0xFFFFFFFF){csize=Number(cd.getBigUint64(r,true));r+=8}if(loff===0xFFFFFFFF){loff=Number(cd.getBigUint64(r,true))}}
+   q+=4+sz}
+  ents.push({name,method,csize,usize,loff});p=xe+cl;
+ }
+ const ok=x=>!/(^|\/)(__MACOSX|\.)/.test(x.name)&&!x.name.endsWith('/');
+ const pick=ents.find(x=>ok(x)&&/_chat\.txt$/i.test(x.name))||ents.find(x=>ok(x)&&/\.txt$/i.test(x.name));
+ if(!pick)return null;
+ const lh=await rd(pick.loff,30);if(lh.getUint32(0,true)!==0x04034b50)throw new Error('bad local');
+ const start=pick.loff+30+lh.getUint16(26,true)+lh.getUint16(28,true);
+ const blob=f.slice(start,start+pick.csize);
+ if(pick.method===0)return dec.decode(await blob.arrayBuffer());
+ if(pick.method!==8||typeof DecompressionStream==='undefined')throw new Error('method');
+ return await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+}
 async function readFile(f){
  status('קורא את הקובץ…');
  try{
   if(!f.size){status('הקובץ ריק. אם הוא בדרייב, ודאו שהוא סיים לעלות ונסו שוב.',true);return}
-  if(f.size>200e6){status('הקובץ גדול מדי. ייצאו את הצ\'אט "ללא מדיה".',true);return}
   const head=new Uint8Array(await f.slice(0,4).arrayBuffer());
   const isZip=head[0]===0x50&&head[1]===0x4B;   /* "PK": a zip, whatever its name or type */
   if(isZip){
-   if(!window.JSZip){status('הדף לא נטען עד הסוף. רעננו ונסו שוב.',true);return}
-   const z=await JSZip.loadAsync(f);
-   const files=Object.values(z.files).filter(x=>!x.dir&&!/(^|\/)(__MACOSX|\.)/.test(x.name));
-   const txt=files.find(x=>/_chat\.txt$|\.txt$/i.test(x.name))||files.find(x=>!/\.(jpe?g|png|gif|webp|heic|mp4|mov|opus|ogg|m4a|mp3|pdf|vcf|webm|aac)$/i.test(x.name));
-   if(!txt){status('אין קובץ טקסט בתוך ה-zip. ייצאו שוב "ללא מדיה".',true);return}
-   return ingest(await txt.async('string'));
+   if(f.size>20e6)status('קובץ גדול, עם מדיה. קורא רק את הטקסט…');
+   let t=null;
+   try{t=await zipChatText(f)}catch(_){t=undefined}
+   if(t===undefined){ /* fallback for unusual zips */
+    if(f.size>150e6){status('לא הצלחתי לקרוא את ה-zip הזה. נסו לייצא שוב, או "ללא מדיה".',true);return}
+    if(!window.JSZip){status('הדף לא נטען עד הסוף. רעננו ונסו שוב.',true);return}
+    const z=await JSZip.loadAsync(f);const x=Object.values(z.files).find(x=>!x.dir&&/\.txt$/i.test(x.name)&&!/__MACOSX/.test(x.name));
+    t=x?await x.async('string'):null;
+   }
+   if(!t){status('אין קובץ טקסט של צ\'אט בתוך ה-zip. ייצאו שוב מוואטסאפ.',true);return}
+   return ingest(t);
   }
   if(/^(image|video|audio)\//.test(f.type)||/\.(jpe?g|png|gif|heic|mp4|mov|pdf)$/i.test(f.name)){status('זה לא קובץ של צ\'אט. מעלים את ה-zip או ה-txt מ"ייצוא צ\'אט".',true);return}
   const buf=new Uint8Array(await f.arrayBuffer());
