@@ -486,15 +486,30 @@ function stats(msgs,noTime){
   days:Math.round((last-first)/864e5)+1,from:dstr(msgs[0].t),to:dstr(last)};
 }
 function chatText(msgs){
- const lines=msgs.filter(m=>!m.media).map(m=>`${m.who}: ${m.body.replace(/\n/g,' ').slice(0,300)}`);
- const budget=60000;let txt=lines.join('\n');
- if(txt.length>budget){const head=lines.slice(0,150).join('\n');const tail=[];let len=0;
-  for(let i=lines.length-1;i>=150&&len<budget-head.length-200;i--){tail.unshift(lines[i]);len+=lines[i].length+1}
-  txt=head+'\n[...דילוג...]\n'+tail.join('\n')}
- return txt;
+ /* the whole chat if it fits; otherwise evenly spaced windows from start to end, so nothing in the middle is lost */
+ const all=msgs.filter(m=>!m.media);
+ const line=m=>`${m.who}: ${m.body.replace(/\n/g,' ').slice(0,280)}`;
+ const budget=110000;const full=all.map(line).join('\n');
+ if(full.length<=budget)return full;
+ const W=24,per=Math.floor(budget/W);const out=[];
+ for(let w=0;w<W;w++){
+  const start=Math.floor(all.length*w/W);let chunk=[],len=0;
+  for(let i=start;i<all.length&&len<per;i++){const l=line(all[i]);chunk.push(l);len+=l.length+1}
+  const d=all[start].t;out.push(`--- ${NT?`חלק ${w+1} מתוך ${W}`:dstr(d)} ---\n`+chunk.join('\n'));
+ }
+ return out.join('\n');
+}
+function personSamples(msgs,s){
+ /* a spread of real messages from every active person, so even quiet people get material */
+ return s.people.filter(p=>p.n>=3).slice(0,15).map(p=>{
+  const mine=msgs.filter(m=>m.who===p.name&&!m.media&&m.body.length>=6);
+  const k=Math.min(14,mine.length),pick=[];
+  for(let i=0;i<k;i++)pick.push(mine[Math.floor((i+.5)*mine.length/k)]);
+  return `### ${p.name}\n`+pick.map(m=>`- ${m.body.replace(/\n/g,' ').slice(0,200)}`).join('\n');
+ }).join('\n');
 }
 function statsText(s){
- return s.people.slice(0,10).map(p=>`${p.name}: ${p.n} הודעות, פתח/ה שיחה ${p.starts} פעמים${p.rep!=null?`, זמן תגובה חציוני ${Math.round(p.rep)} דק'`:''}, ${p.wpm} מילים להודעה, ${p.voice} קוליות, צחק ${p.laughN} פעמים, מילים נפוצות: ${p.words.join(', ')}, אימוג'ים: ${p.emo.join(' ')}`).join('\n')
+ return s.people.slice(0,15).map(p=>`${p.name}: ${p.n} הודעות, פתח/ה שיחה ${p.starts} פעמים${p.rep!=null?`, זמן תגובה חציוני ${Math.round(p.rep)} דק'`:''}, ${p.wpm} מילים להודעה, ${p.voice} קוליות, צחק ${p.laughN} פעמים, מילים נפוצות: ${p.words.join(', ')}, אימוג'ים: ${p.emo.join(' ')}`).join('\n')
  +(arr(s.deleted).length?`\nהודעות שנמחקו: ${s.deleted.map(d=>`${d.name} ${d.c}`).join(', ')}`:'')+`\nזוגות שמדברים הכי הרבה: ${s.pairs.slice(0,6).map(p=>`${p.a}↔${p.b} (${p.c})`).join(', ')}`
  +(s.noTime?'\n(אין תאריכים בשיחה)':`\nסה"כ ${s.total} הודעות, ${s.from} עד ${s.to}. יום השיא: ${s.peakN} הודעות ב-${s.peakDate}. רצף: ${s.streak} ימים. השתיקה הארוכה: ${s.silence} ימים. ${s.latePct}% בלילה.`);
 }
@@ -662,10 +677,10 @@ function startAnalysis(){
  fetchReport();
 }
 async function fetchReport(){
- const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),120000);
+ const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),170000);
  try{
   const r=await fetch('/api/report',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,
-   body:JSON.stringify({chat:CHAT,stats:statsText(S),me:ME,them:THEM===ALL?'כל הקבוצה':THEM,crush:CRUSH})});
+   body:JSON.stringify({chat:CHAT,samples:personSamples(MSGS,S),stats:statsText(S),me:ME,them:THEM===ALL?'כל הקבוצה':THEM,crush:CRUSH})});
   const text=await r.text();
   if(!r.ok){let m=text;try{m=JSON.parse(text).error||text}catch(_){}throw new Error(`${r.status}: ${m}`.slice(0,400))}
   R=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
