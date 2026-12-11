@@ -140,6 +140,10 @@ select{width:100%;border-radius:16px;border:2px solid var(--line);background:#ff
 .mode{border:2px solid var(--line);border-radius:20px;padding:14px;text-align:right;background:#fff;font-weight:500;min-height:auto;display:block;width:100%}
 .mode b{display:block;font-size:19px;font-family:"Secular One";font-weight:400}.mode small{color:var(--mute);font-size:14px}
 .mode[aria-pressed=true]{border-color:var(--blue);background:#eef2ff}
+.names{display:grid;gap:8px}.names label{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;align-items:center;font-size:15px;color:var(--mute)}
+.names label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.names input{min-height:46px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font:16px Rubik,sans-serif;color:var(--ink)}
+.names input:focus{border-color:var(--blue);outline:0}
 .go{width:100%;min-height:62px;font-size:21px;border-radius:18px;box-shadow:0 5px 0 #000}
 </style>
 <div id="setup" class="screen hide" role="dialog" aria-labelledby="st">
@@ -147,6 +151,7 @@ select{width:100%;border-radius:16px;border:2px solid var(--line);background:#ff
   <button class="ghost" id="sback" style="color:var(--mute);border-color:var(--line);margin-bottom:16px">→ חזרה</button>
   <h2 id="st" style="font-size:34px">מי אתה בשיחה?</h2>
   <div class="found" id="found"></div>
+  <div class="field"><span class="lbl">איך לקרוא לכל אחד?</span><p class="note" style="margin:-4px 0 10px">ככה הם שמורים אצלך בטלפון. אפשר לתקן לשם האמיתי.</p><div id="names" class="names"></div></div>
   <div class="field"><label for="me">אני בשיחה הוא/היא:</label><select id="me"></select></div>
   <div class="field"><label for="them">ומול מי אנחנו בוחנים?</label><select id="them"></select></div>
   <div class="field"><span class="lbl">איזה דוח?</span>
@@ -419,6 +424,20 @@ function parse(txt){
 }
 
 /* ---------- stats ---------- */
+const SEG=(typeof Intl!=='undefined'&&Intl.Segmenter)?new Intl.Segmenter('he',{granularity:'grapheme'}):null;
+function emojis(s){
+ const gs=SEG?Array.from(SEG.segment(s),x=>x.segment):(s.match(/\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*)*|\p{Regional_Indicator}{2}/gu)||[]);
+ const out=[];
+ for(let g of gs){
+  if(!/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g))continue;
+  g=g.replace(/[\u{1F3FB}-\u{1F3FF}]/gu,'').replace(/\uFE0F/g,'');   /* same emoji, any skin tone */
+  if(/^[\u00A9\u00AE\u203C\u2049\u2122\u2139\u2194-\u21AA\u2640\u2642\u2695\u2696\u2708\u24C2]$/.test(g))continue;
+  if([...g].length===1&&g.codePointAt(0)<0x1F000)g+='\uFE0F';            /* show as emoji, not text */
+  else if(g.includes('\u200D'))g=g.replace(/([\u2640\u2642\u2695\u2696\u2708\u2764\u2620])/g,'$1\uFE0F');
+  out.push(g);
+ }
+ return out;
+}
 const dkey=d=>`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 const dstr=d=>`${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 function stats(msgs,noTime){
@@ -428,7 +447,7 @@ function stats(msgs,noTime){
   p.n++;hours[m.t.getHours()]++;const k=dkey(m.t);perDay[k]=(perDay[k]||0)+1;
   if(m.voice)p.voice++;
   if(!m.media){p.tm++;
-   for(const e of m.body.match(/\p{Extended_Pictographic}/gu)||[])p.emo[e]=(p.emo[e]||0)+1;
+   for(const e of emojis(m.body))p.emo[e]=(p.emo[e]||0)+1;
    for(const l of m.body.match(/[חה]{3,}/g)||[]){const c=(l.match(/ח/g)||[]).length;if(c<3)continue;p.laughN++;p.laughCh+=c;if(c>rec.n)rec={n:c,who:m.who}}
    const ws=m.body.toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(Boolean);p.wc+=ws.length;
    for(let w of ws){w=w.replace(/^['"]+|['"]+$/g,'');if(w.length<3||STOP.has(w)||/^[חה]+$/.test(w)||/^\d+$/.test(w))continue;p.words[w]=(p.words[w]||0)+1}
@@ -476,7 +495,7 @@ function makeQuiz(msgs,s){
  return pick;
 }
 /* ---------- state ---------- */
-let MSGS=null,S=null,R=null,CHAT='',ME='',THEM=ALL,CRUSH=false,DEMOF=false,SHARED=false,SHARE=null,QA=[];
+let MSGS0=null,NT=false,NAMES={},MSGS=null,S=null,R=null,CHAT='',ME='',THEM=ALL,CRUSH=false,DEMOF=false,SHARED=false,SHARE=null,QA=[];
 let PAGES=[],cur=0;
 const show1=id=>{for(const x of ['land','setup','load','rep'])$('#'+x).classList.toggle('hide',x!==id);if(id==='land')scrollTo(0,0)};
 
@@ -487,7 +506,7 @@ async function ingest(txt,demo){
  if(msgs.length<10){status(msgs.length?`זיהיתי רק ${msgs.length} הודעות. צריך לפחות 10 כדי שיהיה מה לנתח.`:"לא זיהיתי פה שיחה. בוואטסאפ: ייצוא צ'אט ← ללא מדיה. בהדבקה: כל הודעה בשורה, בפורמט שם: הודעה.",true);return}
  const names=new Set(msgs.map(m=>m.who));
  if(names.size<2){status('זיהיתי רק משתתף אחד. צריך לפחות שניים בשיחה.',true);return}
- MSGS=msgs;S=stats(msgs,noTime);S.quiz=makeQuiz(msgs,S);CHAT=chatText(msgs);DEMOF=!!demo;R=null;QA=[];SHARE=null;
+ MSGS0=msgs;NT=noTime;NAMES={};recompute();DEMOF=!!demo;R=null;QA=[];SHARE=null;
  status('');openSetup();
 }
 async function readFile(f){
@@ -511,20 +530,39 @@ $('#goPaste').onclick=()=>{const t=$('#pasted').value;if(!t.trim()){status('הד
 $('#demo').onclick=()=>ingest(DEMO,true);
 
 /* ---------- setup ---------- */
-function openSetup(){
- $('#found').innerHTML=`זיהיתי <b>${fmt(S.total)}</b> הודעות של <b>${fmt(S.people.length)}</b> אנשים`+(S.noTime?'':`<br>מ-${esc(S.from)} עד ${esc(S.to)}`)+(DEMOF?`<br><small>צ'אט לדוגמה, השמות וההודעות מומצאים.</small>`:'');
- const opts=S.people.map(p=>`<option value="${esc(p.name)}">${esc(p.name)} · ${fmt(p.n)} הודעות</option>`).join('');
- $('#me').innerHTML=opts;
+function recompute(){
+ MSGS=MSGS0.map(m=>({...m,who:NAMES[m.who]||m.who}));S=stats(MSGS,NT);S.quiz=makeQuiz(MSGS,S);CHAT=chatText(MSGS);
+}
+const cleanName=n=>n.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/\s+/g,' ').trim();
+function drawNames(){
+ const orig=[];const seen={};for(const m of MSGS0){seen[m.who]=(seen[m.who]||0)+1}
+ Object.entries(seen).sort((a,b)=>b[1]-a[1]).slice(0,20).forEach(([n])=>orig.push(n));
+ $('#names').innerHTML=orig.map((n,i)=>`<label><span title="${esc(n)}">${esc(n)}</span><input data-orig="${esc(n)}" value="${esc(NAMES[n]||cleanName(n)||n)}" maxlength="30" aria-label="שם עבור ${esc(n)}"></label>`).join('');
+ document.querySelectorAll('#names input').forEach(inp=>inp.onchange=()=>{applyNames();fillSelects()});
+}
+function applyNames(){
+ NAMES={};document.querySelectorAll('#names input').forEach(inp=>{const v=inp.value.trim().slice(0,30);if(v&&v!==inp.dataset.orig)NAMES[inp.dataset.orig]=v});
+ recompute();
+}
+function fillSelects(){
+ const keepMe=$('#me').selectedIndex,keepThem=$('#them').value;
+ $('#me').innerHTML=S.people.map(p=>`<option value="${esc(p.name)}">${esc(p.name)} · ${fmt(p.n)} הודעות</option>`).join('');
+ if(keepMe>=0&&keepMe<S.people.length)$('#me').selectedIndex=keepMe;
  const fillThem=()=>{const me=$('#me').value;const others=S.people.filter(p=>p.name!==me);
   $('#them').innerHTML=(S.people.length>2?`<option value="${ALL}">כל הקבוצה</option>`:'')+others.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');
-  if(S.people.length===2)$('#them').value=others[0].name};
+  if(S.people.length===2)$('#them').value=others[0].name;else if([...$('#them').options].some(o=>o.value===keepThem))$('#them').value=keepThem};
  $('#me').onchange=fillThem;fillThem();
+}
+function openSetup(){
+ $('#found').innerHTML=`זיהיתי <b>${fmt(S.total)}</b> הודעות של <b>${fmt(S.people.length)}</b> אנשים`+(S.noTime?'':`<br>מ-${esc(S.from)} עד ${esc(S.to)}`)+(DEMOF?`<br><small>צ'אט לדוגמה, השמות וההודעות מומצאים.</small>`:'');
+ drawNames();applyNames();$('#me').innerHTML='';fillSelects();
  setMode(false);$('#serr').textContent='';show1('setup');$('#setup').scrollTop=0;
 }
 function setMode(c){CRUSH=c;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='crush')===c)))}
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.mode==='crush'));
 $('#sback').onclick=()=>{show1('land');$('#file').value=''};
 $('#gen').onclick=()=>{
+ applyNames();const mi=$('#me').selectedIndex,tv=$('#them').value;fillSelects();$('#me').selectedIndex=mi;$('#me').onchange();if([...$('#them').options].some(o=>o.value===tv))$('#them').value=tv;
  ME=$('#me').value;THEM=$('#them').value;
  if(CRUSH&&THEM===ALL){$('#serr').textContent='במצב קראש בוחרים אדם אחד ב"מול מי".';return}
  if(DEMOF)return startAnalysis();
@@ -745,7 +783,7 @@ async function askQ(q){
  }catch(_){QA.pop();w.textContent='לא הצלחתי לענות עכשיו. נסו שוב עוד רגע.'}
  finally{asking=false;$('#asks').disabled=false}
 }
-function reset(){MSGS=S=R=null;CHAT='';QA=[];SHARE=null;SHARED=false;history.replaceState(null,'',location.pathname);$('#file').value='';$('#pasted').value='';status('');show1('land')}
+function reset(){MSGS0=MSGS=S=R=null;NAMES={};CHAT='';QA=[];SHARE=null;SHARED=false;history.replaceState(null,'',location.pathname);$('#file').value='';$('#pasted').value='';status('');show1('land')}
 $('#next').onclick=()=>cur===PAGES.length-1?reset():show(cur+1);
 $('#prev').onclick=()=>cur===0?(SHARED?reset():show1('setup')):show(cur-1);
 $('#again2').onclick=reset;
