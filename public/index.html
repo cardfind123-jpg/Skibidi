@@ -101,7 +101,7 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:2px solid var(--l
  <div class="wrap">
   <h2 style="font-size:32px">מעלים את השיחה</h2>
   <label class="drop" id="drop">
-   <input type="file" id="file" accept=".txt,.zip,text/plain,application/zip">
+   <input type="file" id="file">
    <b>גוררים לכאן קובץ, או לוחצים לבחירה</b>
    <small>קובץ ‎.zip או ‎.txt מ"ייצוא צ'אט" בוואטסאפ</small>
   </label>
@@ -526,14 +526,26 @@ async function ingest(txt,demo){
 async function readFile(f){
  status('קורא את הקובץ…');
  try{
-  if(f.size>40e6){status('הקובץ גדול מדי. ייצאו את הצ\'אט בלי מדיה.',true);return}
-  if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){
-   const z=await JSZip.loadAsync(f);const t=Object.values(z.files).find(x=>/\.txt$/i.test(x.name)&&!x.dir);
-   if(!t){status('אין קובץ טקסט בתוך ה-zip. ייצאו שוב "ללא מדיה".',true);return}
-   ingest(await t.async('string'));
-  }else if(/\.txt$/i.test(f.name)||/^text\//.test(f.type))ingest(await f.text());
-  else status('סוג הקובץ לא נתמך. מעלים .zip או .txt מייצוא הצ\'אט.',true);
- }catch(e){status('לא הצלחתי לפתוח את הקובץ. נסו לייצא שוב.',true)}
+  if(!f.size){status('הקובץ ריק. אם הוא בדרייב, ודאו שהוא סיים לעלות ונסו שוב.',true);return}
+  if(f.size>200e6){status('הקובץ גדול מדי. ייצאו את הצ\'אט "ללא מדיה".',true);return}
+  const head=new Uint8Array(await f.slice(0,4).arrayBuffer());
+  const isZip=head[0]===0x50&&head[1]===0x4B;   /* "PK": a zip, whatever its name or type */
+  if(isZip){
+   if(!window.JSZip){status('הדף לא נטען עד הסוף. רעננו ונסו שוב.',true);return}
+   const z=await JSZip.loadAsync(f);
+   const files=Object.values(z.files).filter(x=>!x.dir&&!/(^|\/)(__MACOSX|\.)/.test(x.name));
+   const txt=files.find(x=>/_chat\.txt$|\.txt$/i.test(x.name))||files.find(x=>!/\.(jpe?g|png|gif|webp|heic|mp4|mov|opus|ogg|m4a|mp3|pdf|vcf|webm|aac)$/i.test(x.name));
+   if(!txt){status('אין קובץ טקסט בתוך ה-zip. ייצאו שוב "ללא מדיה".',true);return}
+   return ingest(await txt.async('string'));
+  }
+  if(/^(image|video|audio)\//.test(f.type)||/\.(jpe?g|png|gif|heic|mp4|mov|pdf)$/i.test(f.name)){status('זה לא קובץ של צ\'אט. מעלים את ה-zip או ה-txt מ"ייצוא צ\'אט".',true);return}
+  const buf=new Uint8Array(await f.arrayBuffer());
+  let text;
+  if(buf[0]===0xFF&&buf[1]===0xFE)text=new TextDecoder('utf-16le').decode(buf);
+  else if(buf[0]===0xFE&&buf[1]===0xFF)text=new TextDecoder('utf-16be').decode(buf);
+  else text=new TextDecoder('utf-8').decode(buf);
+  ingest(text);
+ }catch(e){status('לא הצלחתי לפתוח את הקובץ. אם הוא בדרייב: פתחו אותו פעם אחת בדרייב (כדי שיירד לטלפון) ונסו שוב.',true)}
 }
 $('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f)readFile(f)});
 const dz=$('#drop');
