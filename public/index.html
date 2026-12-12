@@ -144,13 +144,28 @@ select{width:100%;border-radius:16px;border:2px solid var(--line);background:#ff
 .names label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .names input{min-height:46px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font:16px Rubik,sans-serif;color:var(--ink)}
 .names input:focus{border-color:var(--blue);outline:0}
+.types{display:grid;gap:10px}
+.ty{all:unset;box-sizing:border-box;display:flex;gap:14px;align-items:center;width:100%;border:2px solid var(--line);border-radius:22px;padding:12px 14px;background:#fff;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.ty:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ty i{font-style:normal;flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;border:2px solid rgba(0,0,0,.12)}
+.ty b{display:block;font-family:"Secular One";font-weight:400;font-size:20px;line-height:1.2}.ty small{color:var(--mute);font-size:14px}
+.ty[aria-pressed=true]{border-color:var(--blue);background:#eef2ff;box-shadow:0 4px 0 var(--blue)}
 .go{width:100%;min-height:62px;font-size:21px;border-radius:18px;box-shadow:0 5px 0 #000}
 </style>
 <div id="setup" class="screen hide" role="dialog" aria-labelledby="st">
  <div class="in">
   <button class="ghost" id="sback" style="color:var(--mute);border-color:var(--line);margin-bottom:16px">→ חזרה</button>
-  <h2 id="st" style="font-size:34px">מי אתה בשיחה?</h2>
   <div class="found" id="found"></div>
+  <div class="field"><h2 id="st" style="font-size:30px;margin-bottom:12px">איזה צ'אט סקיבידי מנתח?</h2>
+   <div class="types" id="types">
+    <button type="button" class="ty" data-t="couple"><i style="background:#ff8fd8">💌</i><span><b>זוגיות</b><small>בן/בת זוג, משהו לא מוגדר, אקס…</small></span></button>
+    <button type="button" class="ty" data-t="friends"><i style="background:#ffcc00">😂</i><span><b>קבוצת חברים</b><small>החבר'ה, קבוצת טיול, קבוצת ספורט…</small></span></button>
+    <button type="button" class="ty" data-t="bff"><i style="background:#7ce0b3">🫶</i><span><b>חבר או חברה</b><small>בסטי, חברים מהילדות, מהעבודה…</small></span></button>
+    <button type="button" class="ty" data-t="family"><i style="background:#ffb48a">🏡</i><span><b>משפחה</b><small>קבוצת המשפחה, אמא או אבא, אחים…</small></span></button>
+    <button type="button" class="ty" data-t="work"><i style="background:#8fa8f0">📋</i><span><b>עבודה / צוות</b><small>קבוצת הצוות, קולגות, הבוס…</small></span></button>
+    <button type="button" class="ty" data-t="other"><i style="background:#c4b5ff">🤷</i><span><b>אחר</b><small>שותפים לדירה, שכנים, כל דבר אחר…</small></span></button>
+   </div></div>
+  <h2 style="font-size:28px;margin-top:8px">מי אתה בשיחה?</h2>
   <div class="field"><span class="lbl">איך לקרוא לכל אחד?</span><p class="note" style="margin:-4px 0 10px">ככה הם שמורים אצלך בטלפון. אפשר לתקן לשם האמיתי.</p><div id="names" class="names"></div></div>
   <div class="field"><label for="me">אני בשיחה הוא/היא:</label><select id="me"></select></div>
   <div class="field"><label for="them">ומול מי אנחנו בוחנים?</label><select id="them"></select></div>
@@ -524,7 +539,7 @@ function makeQuiz(msgs,s){
  return pick;
 }
 /* ---------- state ---------- */
-let DEL0=[],MSGS0=null,NT=false,NAMES={},MSGS=null,S=null,R=null,CHAT='',ME='',THEM=ALL,CRUSH=false,DEMOF=false,SHARED=false,SHARE=null,QA=[];
+let CTYPE='',DEL0=[],MSGS0=null,NT=false,NAMES={},MSGS=null,S=null,R=null,CHAT='',ME='',THEM=ALL,CRUSH=false,DEMOF=false,SHARED=false,SHARE=null,QA=[];
 let PAGES=[],cur=0;
 const show1=id=>{for(const x of ['land','setup','load','rep'])$('#'+x).classList.toggle('hide',x!==id);if(id==='land')scrollTo(0,0)};
 
@@ -636,14 +651,20 @@ function fillSelects(){
 function openSetup(){
  $('#found').innerHTML=`זיהיתי <b>${fmt(S.total)}</b> הודעות של <b>${fmt(S.people.length)}</b> אנשים`+(S.noTime?'':`<br>מ-${esc(S.from)} עד ${esc(S.to)}`)+(DEMOF?`<br><small>צ'אט לדוגמה, השמות וההודעות מומצאים.</small>`:'');
  drawNames();applyNames();$('#me').innerHTML='';fillSelects();
- setMode(false);$('#serr').textContent='';show1('setup');$('#setup').scrollTop=0;
+ setMode(false);setType(S.people.length>2?'friends':'');$('#serr').textContent='';show1('setup');$('#setup').scrollTop=0;
 }
+function setType(t){CTYPE=t;document.querySelectorAll('.ty').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
+ const crushBtn=document.querySelector('.mode[data-mode=crush]');crushBtn.classList.toggle('hide',!(t==='couple'||t==='bff'||t==='other'));
+ if(crushBtn.classList.contains('hide'))setMode(false);
+ if(t==='couple'&&S.people.length===2)setMode(true);}
+document.querySelectorAll('.ty').forEach(b=>b.onclick=()=>setType(b.dataset.t));
 function setMode(c){CRUSH=c;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='crush')===c)))}
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.mode==='crush'));
 $('#sback').onclick=()=>{show1('land');$('#file').value=''};
 $('#gen').onclick=()=>{
  applyNames();const mi=$('#me').selectedIndex,tv=$('#them').value;fillSelects();$('#me').selectedIndex=mi;$('#me').onchange();if([...$('#them').options].some(o=>o.value===tv))$('#them').value=tv;
  ME=$('#me').value;THEM=$('#them').value;
+ if(!CTYPE){$('#serr').textContent='בחרו קודם איזה צ\'אט זה (למעלה).';$('#setup').scrollTop=0;return}
  if(CRUSH&&THEM===ALL){$('#serr').textContent='במצב קראש בוחרים אדם אחד ב"מול מי".';return}
  if(DEMOF)return startAnalysis();
  $('#gerr').textContent='';$('#gate').classList.remove('hide');$('#fn').focus();
@@ -666,6 +687,26 @@ $('#gform').addEventListener('submit',async e=>{
  finally{$('#gsub').disabled=false;$('#gsub').textContent='לדוח שלי ←'}
 });
 
+/* ---------- self-check: drop quotes that are not really in the chat ---------- */
+const NORM=s=>String(s||'').toLowerCase().replace(/[֑-ׇ]/g,'').replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+let CORPUS='';
+function realQuote(q){
+ const n=NORM(q);if(n.length<3)return true;if(CORPUS.includes(n))return true;
+ const w=n.split(' ');if(w.length<4)return false;
+ let hit=0,tot=0;for(let i=0;i+3<=w.length;i++){tot++;if(CORPUS.includes(w.slice(i,i+3).join(' ')))hit++}
+ return hit/tot>=.8;
+}
+function verifyQuotes(r){
+ if(!r||!MSGS)return r;CORPUS='\n'+MSGS.filter(m=>!m.media).map(m=>NORM(m.body)).join('\n')+'\n';let dropped=0;
+ const keep=q=>{const ok=realQuote(q);if(!ok)dropped++;return ok};
+ for(const st of arr(r.stories))st.blocks=arr(st.blocks).filter(b=>b.t!=='quote'||keep(b.v));
+ r.evidence=arr(r.evidence).filter(e=>keep(e.quote));
+ for(const t of arr(r.turningPoints))if(t.quote&&!keep(t.quote))t.quote='';
+ for(const d of arr(r.dictionary))d.quotes=arr(d.quotes).filter(keep);
+ for(const f of arr(r.lineup))if(f.quote&&!keep(f.quote))f.quote='';
+ r._dropped=dropped;return r;
+}
+
 /* ---------- loading ---------- */
 const STAGES=['קורא את ההודעות…','סופר יוזמות וזמני תגובה…','מחפש שינויי טון ואיתותים…','בונה את המילון של הקבוצה…','מחלק פרסים…','כותב את הדוח…'];
 let stT=null;
@@ -680,10 +721,10 @@ async function fetchReport(){
  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),170000);
  try{
   const r=await fetch('/api/report',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,
-   body:JSON.stringify({chat:CHAT,samples:personSamples(MSGS,S),stats:statsText(S),me:ME,them:THEM===ALL?'כל הקבוצה':THEM,crush:CRUSH})});
+   body:JSON.stringify({chat:CHAT,samples:personSamples(MSGS,S),stats:statsText(S),me:ME,them:THEM===ALL?'כל הקבוצה':THEM,crush:CRUSH,ctype:CTYPE})});
   const text=await r.text();
   if(!r.ok){let m=text;try{m=JSON.parse(text).error||text}catch(_){}throw new Error(`${r.status}: ${m}`.slice(0,400))}
-  R=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
+  R=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));R=verifyQuotes(R);
   clearInterval(stT);$('#lbar').style.width='100%';setTimeout(openReport,300);
  }catch(e){
   clearInterval(stT);$('#stages').classList.add('hide');$('#lerr').classList.remove('hide');
