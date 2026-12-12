@@ -114,7 +114,7 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:2px solid var(--l
    <details><summary>וואטסאפ באייפון</summary><ol><li>פותחים את הצ'אט ולוחצים על השם למעלה.</li><li>גוללים למטה ← <b>ייצוא צ'אט</b> ← <b>ללא מדיה</b> (יותר מהיר, אבל גם עם מדיה עובד).</li><li>בוחרים <b>שמירה בקבצים</b>, ומעלים כאן את ה-zip.</li></ol></details>
    <details><summary>וואטסאפ באנדרואיד</summary><ol><li>פותחים את הצ'אט ← ⋮ למעלה ← <b>עוד</b> ← <b>ייצוא צ'אט</b>.</li><li>בוחרים <b>ללא מדיה</b> ושומרים לקבצים או לדרייב.</li><li>מעלים כאן את קובץ ה-txt.</li></ol></details>
    <details><summary>אינסטגרם</summary><ol><li>פותחים את השיחה, לוחצים לחיצה ארוכה על הודעה ← <b>העתק</b> (אפשר כמה פעמים).</li><li>מדביקים כאן, כל הודעה בשורה: <b>שם: הודעה</b>.</li><li>לשיחות ארוכות: הגדרות ← מרכז חשבונות ← הורדת המידע שלך, ומדביקים מתוך הקובץ.</li></ol></details>
-   <details><summary>iMessage</summary><ol><li>במק: פותחים את השיחה בהודעות, מסמנים הכול (⌘A) ומעתיקים.</li><li>באייפון: לחיצה ארוכה על הודעה ← <b>עוד</b> ← מסמנים הודעות ← מעתיקים.</li><li>מדביקים כאן.</li></ol></details>
+   <details><summary>iMessage</summary><ol><li><b>הכי טוב:</b> מחברים את האייפון למחשב, ובתוכנה <b>iMazing</b> בוחרים Messages ← השיחה ← <b>Export to CSV</b>. מעלים כאן את קובץ ה-CSV.</li><li>במק: אפשר גם עם הכלי <b>imessage-exporter</b> בפורמט txt, ולהעלות את הקובץ.</li><li>מהטלפון בלבד: לחיצה ארוכה על הודעה ← <b>עוד</b> ← מסמנים ← מעתיקים, ומדביקים כאן בפורמט <b>שם: הודעה</b>.</li></ol></details>
    <details><summary>טלגרם</summary><ol><li>בטלגרם למחשב: ⋮ בשיחה ← <b>Export chat history</b> ← פורמט טקסט/HTML.</li><li>פותחים את הקובץ, מעתיקים ומדביקים כאן.</li><li>מהטלפון: מסמנים הודעות ← העתק ← מדביקים.</li></ol></details>
    <details><summary>מסנג'ר</summary><ol><li>לחיצה ארוכה על הודעות ← <b>העתק</b>, או מהמחשב מסמנים ומעתיקים.</li><li>מדביקים כאן, כל הודעה בשורה: <b>שם: הודעה</b>.</li></ol></details>
   </div>
@@ -286,6 +286,9 @@ select{width:100%;border-radius:16px;border:2px solid var(--line);background:#ff
 .card h3{font-size:21px;margin-bottom:4px}.card .when{color:var(--blue);font-weight:700;font-size:14px}
 .alt{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:16px;margin-top:8px}
 .alt b{color:var(--mute)}
+.top5{position:relative;padding-top:22px}.top5 .rk{position:absolute;top:-14px;inset-inline-start:16px;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center;font-family:"Secular One";font-size:24px}
+.top5:last-child{border-color:var(--blue);background:#eef2ff}
+.morer{margin-top:10px}.morer button{background:var(--soft);font-size:15px;min-height:42px;padding:6px 14px}.morer .out{background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;margin-top:8px;font-size:17px}
 .dict{padding-inline-start:22px}.dict li{margin-bottom:22px}
 .lineup{list-style:none;padding:0;margin:0 0 24px;border:2px solid var(--line);border-radius:22px;overflow:hidden}
 .lineup li{border-top:1px solid var(--line)}.lineup li:first-child{border-top:0}
@@ -370,7 +373,6 @@ select{width:100%;border-radius:16px;border:2px solid var(--line);background:#ff
  </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -430,6 +432,36 @@ const VOICE=/(audio omitted|אודיו הושמט|שמע הושמט|הודעה �
 const SYS=/(end-to-end|מוצפנות מקצה|created group|יצר\/ה את הקבוצה|הצטרף|הצטרפה|added|removed|left$|changed the|שינה את|שינתה את|מחק\/ה|This message was deleted|ההודעה נמחקה)/i;
 const STOP=new Set('את של על זה זו אני לא כן מה הוא היא אתה עם גם יש אין רק כל אם או אז כי לי לך לו לה שלי שלך שלו אבל היה הם הן זאת פה שם עוד מי איך למה כמו אוקיי טוב הכל הכול היום עכשיו אנחנו אתם להם לנו שזה ממש סתם יותר אחד אחת בסדר כבר שאני אותו אותי איתי הזה הזאת אותך איתך מאוד אולי צריך רוצה יודע יודעת בא באה אצל כאן שאתה שהוא בוא תגיד אמרתי עשיתי לעשות יהיה היתה הייתי אחרי לפני ככה כזה כזאת שלא ואני וזה deleted message null the and you'.split(' '));
 
+/* iMessage: iMazing CSV export, and imessage-exporter .txt export */
+function csvRows(t){const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+ if(f||row.length){row.push(f);rows.push(row)}return rows}
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function parseIMessage(raw){
+ const t=clean(raw);const out=[];
+ const head=t.slice(0,600).toLowerCase();
+ if(head.includes('message date')&&head.includes('text')){        /* iMazing CSV */
+  const rows=csvRows(t);const H=rows[0].map(x=>x.trim().toLowerCase());
+  const iD=H.indexOf('message date'),iT=H.indexOf('text'),iN=H.indexOf('sender name'),iI=H.indexOf('sender id'),iTy=H.indexOf('type');
+  for(const r of rows.slice(1)){if(!r[iT]||!r[iD])continue;
+   const d=new Date(r[iD].replace(' ','T'));if(isNaN(d))continue;
+   const out_=iTy>=0&&/outgoing|sent/i.test(r[iTy]||'');
+   out.push({t:d,who:(out_?'אני':(r[iN]||r[iI]||'').trim())||'לא ידוע',body:r[iT].trim()})}
+  return out;
+ }
+ /* imessage-exporter: "Mar 15, 2023  2:20:30 PM ..." then sender line, then text lines */
+ const L=t.split(/\r?\n/);const DR=/^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})\s+(\d{1,2}):(\d{2}):(\d{2}) ?([AP]M)/;
+ for(let i=0;i<L.length;i++){const m=L[i].match(DR);if(!m||MON[m[1].toLowerCase()]===undefined)continue;
+  let h=+m[4];if(m[7]==='PM'&&h<12)h+=12;if(m[7]==='AM'&&h===12)h=0;
+  const who=(L[i+1]||'').trim();const body=[];let j=i+2;
+  for(;j<L.length&&!DR.test(L[j]);j++)body.push(L[j]);
+  const b=body.join('\n').trim();
+  if(who&&b)out.push({t:new Date(+m[3],MON[m[1].toLowerCase()],+m[2],h,+m[5]),who:who==='Me'?'אני':who,body:b});
+  i=j-1}
+ return out;
+}
 function parse(txt){
  const lines=clean(txt).split(/\r?\n/),out=[];
  for(const line of lines){
@@ -440,7 +472,8 @@ function parse(txt){
   else if(out.length&&line.trim())out[out.length-1].body+='\n'+line;
  }
  let noTime=false,res=out;
- if(out.length<5){ /* plain "name: message" paste */
+ if(out.length<5){const im=parseIMessage(txt);if(im.length>=5)res=im;}
+ if(res.length<5){ /* plain "name: message" paste */
   noTime=true;res=[];const base=new Date(2026,0,1,12,0);
   for(const line of lines){const p=line.trim().match(PLAIN);
    if(p)res.push({t:new Date(base.getTime()+res.length*60000),who:p[1].trim(),body:p[2].trim()});
@@ -599,7 +632,7 @@ async function readFile(f){
    try{t=await zipChatText(f)}catch(_){t=undefined}
    if(t===undefined){ /* fallback for unusual zips */
     if(f.size>150e6){status('לא הצלחתי לקרוא את ה-zip הזה. נסו לייצא שוב, או "ללא מדיה".',true);return}
-    if(!window.JSZip){status('הדף לא נטען עד הסוף. רעננו ונסו שוב.',true);return}
+    if(!window.JSZip){await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)}).catch(()=>{});if(!window.JSZip){status('לא הצלחתי לפתוח את ה-zip. בדקו את החיבור ונסו שוב.',true);return}}
     const z=await JSZip.loadAsync(f);const x=Object.values(z.files).find(x=>!x.dir&&/\.txt$/i.test(x.name)&&!/__MACOSX/.test(x.name));
     t=x?await x.async('string'):null;
    }
@@ -666,12 +699,13 @@ $('#gen').onclick=()=>{
  ME=$('#me').value;THEM=$('#them').value;
  if(!CTYPE){$('#serr').textContent='בחרו קודם איזה צ\'אט זה (למעלה).';$('#setup').scrollTop=0;return}
  if(CRUSH&&THEM===ALL){$('#serr').textContent='במצב קראש בוחרים אדם אחד ב"מול מי".';return}
+ PROG=4;PENDING=requestReport();
  if(DEMOF)return startAnalysis();
  $('#gerr').textContent='';$('#gate').classList.remove('hide');$('#fn').focus();
 };
 
 /* ---------- lead gate ---------- */
-$('#gcancel').onclick=()=>$('#gate').classList.add('hide');
+$('#gcancel').onclick=()=>{$('#gate').classList.add('hide');PENDING=null};
 $('#gform').addEventListener('submit',async e=>{
  e.preventDefault();
  const fn=$('#fn').value.trim(),ln=$('#ln').value.trim(),ph=$('#ph').value.trim(),err=$('#gerr');
@@ -704,6 +738,7 @@ function verifyQuotes(r){
  for(const t of arr(r.turningPoints))if(t.quote&&!keep(t.quote))t.quote='';
  for(const d of arr(r.dictionary))d.quotes=arr(d.quotes).filter(keep);
  for(const f of arr(r.lineup))if(f.quote&&!keep(f.quote))f.quote='';
+ r.top5=arr(r.top5).filter(t=>keep(t.quote));
  r._dropped=dropped;return r;
 }
 
@@ -713,26 +748,39 @@ let stT=null;
 $('#lmascot').innerHTML=document.querySelector('.mascot').outerHTML.replace('class="mascot"','aria-hidden="true"');
 function startAnalysis(){
  show1('load');$('#lerr').classList.add('hide');$('#stages').classList.remove('hide');
- let i=0,p=4;const draw=()=>{$('#stages').innerHTML=STAGES.map((s,j)=>`<li class="${j<i?'done':j===i?'now':''}">${s}</li>`).join('');$('#lbar').style.width=p+'%'};
- draw();clearInterval(stT);stT=setInterval(()=>{if(i<STAGES.length-1)i++;p=Math.min(94,p+(96-p)*.18);draw()},3500);
+ let i=0;PROG=Math.max(PROG,4);const draw=()=>{$('#stages').innerHTML=STAGES.map((s,j)=>`<li class="${j<i?'done':j===i?'now':''}">${s}</li>`).join('');$('#lbar').style.width=PROG+'%'};
+ draw();clearInterval(stT);stT=setInterval(()=>{if(i<STAGES.length-1)i++;PROG=Math.min(94,PROG+(96-PROG)*.15);draw()},3000);
  fetchReport();
 }
-async function fetchReport(){
- const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),170000);
- try{
-  const r=await fetch('/api/report',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,
-   body:JSON.stringify({chat:CHAT,samples:personSamples(MSGS,S),stats:statsText(S),me:ME,them:THEM===ALL?'כל הקבוצה':THEM,crush:CRUSH,ctype:CTYPE})});
-  const text=await r.text();
-  if(!r.ok){let m=text;try{m=JSON.parse(text).error||text}catch(_){}throw new Error(`${r.status}: ${m}`.slice(0,400))}
-  R=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));R=verifyQuotes(R);
-  clearInterval(stT);$('#lbar').style.width='100%';setTimeout(openReport,300);
- }catch(e){
-  clearInterval(stT);$('#stages').classList.add('hide');$('#lerr').classList.remove('hide');
-  $('#lmsg').textContent=e.name==='AbortError'?'סקיבידי לקח יותר מדי זמן. נסו שוב.':/^4/.test(e.message)?'יש בעיה עם השיחה שהועלתה.':'סקיבידי התבלבל באמצע (בעיה בשרת או ברשת).';
-  $('#ltech').textContent=e.name==='AbortError'?'timeout':e.message;
- }finally{clearTimeout(to)}
+let PENDING=null;
+function reqPart(part,signal){
+ return fetch('/api/report',{method:'POST',headers:{'content-type':'application/json'},signal,
+  body:JSON.stringify({part,chat:CHAT,samples:personSamples(MSGS,S),stats:statsText(S),me:ME,them:THEM===ALL?'כל הקבוצה':THEM,crush:CRUSH,ctype:CTYPE})})
+ .then(async r=>{const text=await r.text();if(!r.ok){let m=text;try{m=JSON.parse(text).error||text}catch(_){}throw new Error(`${r.status}: ${m}`.slice(0,300))}
+  return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))});
 }
-$('#lretry').onclick=startAnalysis;
+function requestReport(){
+ const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),170000);
+ const one=part=>reqPart(part,ctl.signal).catch(e=>{if(e.name==='AbortError'||/^4\d\d/.test(e.message))throw e;return reqPart(part,ctl.signal)}); /* one retry */
+ const pa=one('a'),pb=one('b');
+ pa.then(()=>{PROG=Math.max(PROG,62)},()=>{});pb.then(()=>{PROG=Math.max(PROG,62)},()=>{});
+ return Promise.allSettled([pa,pb]).finally(()=>clearTimeout(to));
+}
+let PROG=4;
+async function fetchReport(){
+ if(!PENDING)PENDING=requestReport();
+ const [a,b]=await PENDING;PENDING=null;
+ if(a.status==='fulfilled'||b.status==='fulfilled'){
+  R=Object.assign({},a.status==='fulfilled'?a.value:{},b.status==='fulfilled'?b.value:{});R=verifyQuotes(R);
+  if(a.status!=='fulfilled'||b.status!=='fulfilled')R._partial=true;
+  clearInterval(stT);$('#lbar').style.width='100%';setTimeout(openReport,300);return;
+ }
+ const e=a.reason||b.reason||new Error('error');
+ clearInterval(stT);$('#stages').classList.add('hide');$('#lerr').classList.remove('hide');
+ $('#lmsg').textContent=e.name==='AbortError'?'סקיבידי לקח יותר מדי זמן. נסו שוב.':/^4/.test(e.message)?'יש בעיה עם השיחה שהועלתה.':'סקיבידי התבלבל באמצע (בעיה בשרת או ברשת).';
+ $('#ltech').textContent=e.name==='AbortError'?'timeout':e.message;
+}
+$('#lretry').onclick=()=>{PENDING=null;startAnalysis()};
 $('#lnums').onclick=()=>{R=null;openReport()};
 
 /* ---------- report pages ---------- */
@@ -792,11 +840,13 @@ function buildPages(){
    ${arr(R.turningPoints).map(t=>`<div class="card"><div class="when">${esc(t.when)}</div><h3>${esc(t.title)}</h3><div class="prose">${paras(t.text)}</div>${t.quote?`<div class="bub">${t.who?`<small>${esc(t.who)}</small>`:''}${esc(t.quote)}</div>`:''}</div>`).join('')}
    <div class="sect"><div class="ic">🔎</div><h2>הראיות</h2></div>
    ${arr(R.evidence).map(x=>`<div class="card"><div class="bub" style="margin-top:0">${x.who?`<small>${esc(x.who)}</small>`:''}${esc(x.quote)}</div><div class="prose">${paras(x.insight)}</div>${x.alternative?`<div class="alt"><b>ואולי בכלל:</b> ${md(x.alternative)}</div>`:''}</div>`).join('')}`);
+  if(arr(R.top5).length)pg.push(()=>{const T=[...arr(R.top5)].sort((x,y)=>(+y.rank||0)-(+x.rank||0));return `<div class="sect"><div class="ic">🎬</div><h2>טופ ${T.length} הרגעים</h2></div>
+   ${T.map((t,i)=>`<div class="card top5"><div class="rk">${esc(t.rank||T.length-i)}</div><h3>${esc(t.title)}</h3><div class="bub">${t.who?`<small>${esc(t.who)}</small>`:''}${esc(t.quote)}</div><div class="prose">${paras(t.why)}</div></div>`).join('')}`});
   if(arr(R.dictionary).length)pg.push(()=>`<div class="sect"><div class="ic">📖</div><h2>המילון של הצ'אט</h2></div>
    <ul class="dict prose">${arr(R.dictionary).map(d=>`<li><b>${esc(d.word)}</b> ${esc(d.emoji||'')}: ${md(d.def)}${arr(d.quotes).slice(0,3).map(q=>`<div class="bub">${esc(q)}</div>`).join('')}</li>`).join('')}</ul>`);
   if(arr(R.lineup).length)pg.push(()=>`<div class="sect"><div class="ic">👑</div><h2>${esc(R.lineupTitle||'מסדר זיהוי')}</h2></div>
    <ul class="lineup">${arr(R.lineup).map((f,i)=>`<li><button data-go="lp${i}"><span><b>${esc(f.name)}</b> <span class="t">— ${esc(f.tag)}</span></span></button></li>`).join('')}</ul>
-   ${arr(R.lineup).map((f,i)=>`<div class="file" id="lp${i}"><h3>${i+1}. ${esc(f.name)}</h3><div class="tt">${esc(f.tag)}</div><div class="prose">${paras(f.text)}</div>${f.quote?`<div class="bub">${esc(f.quote)}</div>`:''}</div>`).join('')}`);
+   ${arr(R.lineup).map((f,i)=>`<div class="file" id="lp${i}"><h3>${i+1}. ${esc(f.name)}</h3><div class="tt">${esc(f.tag)}</div><div class="prose">${paras(f.text)}</div>${f.quote?`<div class="bub">${esc(f.quote)}</div>`:''}${CHAT?`<div class="morer"><button type="button" data-roast="${esc(f.name)}">🔥 עוד רוסט על ${esc(f.name)}</button><div class="outs"></div></div>`:''}</div>`).join('')}`);
   if(arr(R.awards).length)pg.push(()=>{const A=arr(R.awards),all=A.every((_,i)=>REV.has(i));return `<div class="sect"><div class="ic">🏆</div><h2>טקס הפרסים</h2></div>
    ${all?'':'<p style="text-align:center;margin-top:-6px">לחצו על כל פרס כדי לחשוף את הזוכה.</p>'}
    <div class="awards">${A.map((a,i)=>REV.has(i)?`<div class="aw won"><div class="e" aria-hidden="true">${esc(a.emoji||'🏆')}</div><b>${esc(a.award)}</b><em>${esc(a.winner)}</em><span>${esc(a.why)}</span></div>`
@@ -857,13 +907,26 @@ function wheelPage(){
   <button class="dark go" id="spin" style="margin-top:20px">🎡 לסובב!</button>
   <div class="roast" id="roastout" aria-live="polite">${WRES?`<b>${esc(WRES.name)}</b>${md(WRES.line)}`:'<span style="color:#cfcde0">הגלגל מחכה…</span>'}</div>`;
 }
+const SEEN={};
+async function moreRoast(btn){
+ const who=btn.dataset.roast;if(btn.disabled)return;btn.disabled=true;const old=btn.textContent;btn.textContent='🔥 סקיבידי חושב…';
+ const prev=SEEN[who]||(SEEN[who]=[...arr(R&&R.roasts).filter(x=>x.name===who).map(x=>x.line),...arr(R&&R.lineup).filter(x=>x.name===who).map(x=>x.tag)]);
+ try{
+  const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat:CHAT,me:ME,roast:who,prev})});
+  const j=await r.json();if(!r.ok||!j.answer)throw 0;prev.push(j.answer);
+  const d=document.createElement('div');d.className='out';d.innerHTML=md(j.answer);(btn.nextElementSibling||btn.parentElement).appendChild(d);
+  btn.textContent='🔥 עוד אחד';
+ }catch(_){btn.textContent='לא הצליח, נסו שוב'}
+ finally{btn.disabled=false;if(btn.textContent===old)btn.textContent=old}
+}
 function wireWheel(){
+ document.querySelectorAll('[data-roast]').forEach(b=>b.onclick=()=>moreRoast(b));
  const b=$('#spin');if(!b)return;
  b.onclick=()=>{const L=roastList(),n=L.length;const k=Math.floor(Math.random()*n);
   const target=360-(k+.5)/n*360;WROT=WROT-(WROT%360)+360*5+target;
   b.disabled=true;$('#roastout').innerHTML='<span style="color:#cfcde0">מסתובב…</span>';
   $('#wheel').style.transform=`rotate(${WROT}deg)`;
-  const done=()=>{WRES=L[k];$('#roastout').innerHTML=`<b>${esc(WRES.name)}</b>${md(WRES.line)}`;b.disabled=false;b.textContent='🎡 עוד סיבוב'};
+  const done=()=>{WRES=L[k];$('#roastout').innerHTML=`<b>${esc(WRES.name)}</b>${md(WRES.line)}`+(CHAT?`<div class="morer"><button type="button" data-roast="${esc(WRES.name)}" style="color:var(--ink)">🔥 עוד רוסט עליו</button><div class="outs"></div></div>`:'');document.querySelectorAll('#roastout [data-roast]').forEach(x=>x.onclick=()=>moreRoast(x));b.disabled=false;b.textContent='🎡 עוד סיבוב'};
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)done();else setTimeout(done,4300)};
 }
 function wa(text){const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(text);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
