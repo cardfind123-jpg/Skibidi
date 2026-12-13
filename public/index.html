@@ -427,8 +427,8 @@ const clean=s=>s.replace(/[‎‏‪-‮⁦-⁩﻿ ]/g,m=>m===' '?' ':'');
 const RX=[/^\[(\d{1,2})[./-](\d{1,2})[./-](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp]\.?[Mm]\.?)?\]\s*([^:]{1,60}):\s?([\s\S]*)$/,
  /^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp]\.?[Mm]\.?)?\s*[-–]\s*([^:]{1,60}):\s?([\s\S]*)$/];
 const PLAIN=/^([^:\n\[\]]{1,40}?):\s+(.+)$/;
-const MEDIA=/(omitted|הושמט|הושמטה|<מדיה|<Media|image absent|attached:)/i;
-const VOICE=/(audio omitted|אודיו הושמט|שמע הושמט|הודעה קולית|\.opus|PTT-)/i;
+const MEDIA=/(omitted|הושמט|הושמטה|<מדיה|<Media|image absent|attached:|<?מצורף:|קובץ מצורף|\b[\w-]+\.(jpe?g|png|webp|gif|heic|opus|ogg|m4a|mp3|mp4|mov|3gp|pdf|vcf|docx?|xlsx?)\b\s*>?\s*$|^\s*\S+\.(jpe?g|png|webp|opus|mp4|pdf|vcf) \(הקובץ מצורף\))/i;
+const VOICE=/(audio omitted|אודיו הושמט|שמע הושמט|הודעה קולית|\.opus\b|PTT-|-AUDIO-|\.m4a\b)/i;
 const SYS=/(end-to-end|מוצפנות מקצה|created group|יצר\/ה את הקבוצה|הצטרף|הצטרפה|added|removed|left$|changed the|שינה את|שינתה את|מחק\/ה|This message was deleted|ההודעה נמחקה)/i;
 const STOP=new Set('את של על זה זו אני לא כן מה הוא היא אתה עם גם יש אין רק כל אם או אז כי לי לך לו לה שלי שלך שלו אבל היה הם הן זאת פה שם עוד מי איך למה כמו אוקיי טוב הכל הכול היום עכשיו אנחנו אתם להם לנו שזה ממש סתם יותר אחד אחת בסדר כבר שאני אותו אותי איתי הזה הזאת אותך איתך מאוד אולי צריך רוצה יודע יודעת בא באה אצל כאן שאתה שהוא בוא תגיד אמרתי עשיתי לעשות יהיה היתה הייתי אחרי לפני ככה כזה כזאת שלא ואני וזה deleted message null the and you'.split(' '));
 
