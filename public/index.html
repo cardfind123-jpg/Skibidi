@@ -473,8 +473,19 @@ function parse(txt){
   let m=null;for(const r of RX){m=line.match(r);if(m)break}
   if(m){let [,d,mo,y,h,mi,ap,name,body]=m;y=+y<100?2000+ +y:+y;h=+h;
    if(ap&&/p/i.test(ap)&&h<12)h+=12;if(ap&&/a/i.test(ap)&&h==12)h=0;
-   out.push({t:new Date(y,+mo-1,+d,h,+mi),who:name.trim(),body:body.trim()})}
+   out.push({raw:[+d,+mo,y,h,+mi],who:name.trim(),body:body.trim()})}
   else if(out.length&&line.trim())out[out.length-1].body+='\n'+line;
+ }
+ /* day/month or month/day? (WhatsApp on some phones writes US dates) */
+ if(out.length){
+  let dmy=null;
+  if(out.some(x=>x.raw[0]>12))dmy=true;else if(out.some(x=>x.raw[1]>12))dmy=false;
+  const mk=(x,dm)=>{const [a,b,y,h,mi]=x.raw;return new Date(y,(dm?b:a)-1,dm?a:b,h,mi)};
+  if(dmy===null){ /* ambiguous: pick the reading where time mostly moves forward */
+   const back=dm=>{let c=0,prev=-Infinity;for(const x of out){const t=+mk(x,dm);if(t<prev-36e5)c++;prev=t}return c};
+   dmy=back(true)<=back(false);
+  }
+  for(const x of out){x.t=mk(x,dmy);delete x.raw}
  }
  let noTime=false,res=out;
  if(out.length<5){const im=parseIMessage(txt);if(im.length>=5)res=im;}
@@ -499,7 +510,7 @@ function parse(txt){
 /* ---------- stats ---------- */
 const SEG=(typeof Intl!=='undefined'&&Intl.Segmenter)?new Intl.Segmenter('he',{granularity:'grapheme'}):null;
 function emojis(s){
- const gs=SEG?Array.from(SEG.segment(s),x=>x.segment):(s.match(/\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*)*|\p{Regional_Indicator}{2}/gu)||[]);
+ const gs=(s.match(/\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*)*|\p{Regional_Indicator}{2}/gu)||[]);
  const out=[];
  for(let g of gs){
   if(!/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g))continue;
