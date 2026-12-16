@@ -272,6 +272,7 @@ select{width:100%;border-radius:16px;border:2px solid var(--line);background:#ff
 .laugh{font-weight:800;font-size:clamp(22px,6vw,32px);line-height:1.15;overflow-wrap:anywhere}
 .list{list-style:none;margin:0;padding:0;font-size:21px;font-weight:500;line-height:1.7}
 .emo{font-size:34px;line-height:1.4}
+.emos{display:flex;flex-wrap:wrap;gap:10px}.emos span{display:grid;justify-items:center;min-width:54px}.emos b{font-size:34px;font-weight:400;line-height:1.2}.emos small{font-size:12px;opacity:.75;white-space:nowrap}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) 3.5em;gap:4px 10px;align-items:center;margin-bottom:12px}
 .pair .nm{font-weight:700}.pair .bar{grid-column:1/-1;height:12px;background:var(--line);border-radius:9px;overflow:hidden}.pair .bar i{display:block;height:100%;background:var(--blue)}
 .pair .c{text-align:left;font-weight:700;font-variant-numeric:tabular-nums}
@@ -482,8 +483,14 @@ function parse(txt){
  }
  const DELRX=/^(This message was deleted|You deleted this message|ההודעה (הזו |הזאת )?נמחקה|מחקת את ההודעה (הזו|הזאת)|הודעה זו נמחקה)\.?$/i;
  const deleted=res.filter(x=>x.who&&DELRX.test(x.body.trim())).map(x=>x.who);
+ /* WhatsApp call notices and settings notices are not messages */
+ const CALLRX=/^(?:‏|‎)?\s*(שיחה קולית|שיחת וידאו|שיחה קבוצתית|שיחת קול|Missed voice call|Missed video call|Missed group (?:voice|video) call|Voice call|Video call|Silenced voice call|Silenced video call)(?=$|[\s,.·•:\-–(])/i;
+ const NOTICE=/(הגדרת הזמן עודכנה|ההודעות החדשות ייעלמו|הודעות זמניות|הודעות נעלמות|ייעלמו מהצ'אט|turned on disappearing messages|turned off disappearing messages|disappearing messages|new messages will disappear|security code changed|קוד האבטחה .*השתנה|changed their phone number|שינה\/תה את מספר הטלפון|pinned a message|הצמיד\/ה הודעה|הודעה הוצמדה|יש להקיש כדי|הקש\/י כדי|tap to call back|This chat is with a business|הצ'אט הזה הוא עם עסק|waiting for this message|ממתין להודעה הזו|null$)/i;
+ const calls=res.filter(x=>x.who&&CALLRX.test(x.body.trim())).map(x=>x.who);
+ res=res.filter(x=>!CALLRX.test(x.body.trim())&&!NOTICE.test(x.body));
+ for(const x of res)x.body=x.body.replace(/\s*<(ההודעה נערכה|This message was edited)>\s*$/i,'');
  res=res.filter(x=>x.who&&!isNaN(x.t)&&!SYS.test(x.body)&&!DELRX.test(x.body.trim())).map(x=>({...x,media:MEDIA.test(x.body),voice:VOICE.test(x.body)}));
- return{msgs:res,noTime,deleted};
+ return{msgs:res,noTime,deleted,calls};
 }
 
 /* ---------- stats ---------- */
@@ -510,7 +517,7 @@ function stats(msgs,noTime){
   p.n++;hours[m.t.getHours()]++;const k=dkey(m.t);perDay[k]=(perDay[k]||0)+1;
   if(m.voice)p.voice++;
   if(!m.media){p.tm++;
-   for(const e of emojis(m.body))p.emo[e]=(p.emo[e]||0)+1;
+   for(const e of new Set(emojis(m.body)))p.emo[e]=(p.emo[e]||0)+1;
    for(const l of m.body.match(/[חה]{3,}/g)||[]){const c=(l.match(/ח/g)||[]).length;if(c<3)continue;p.laughN++;p.laughCh+=c;if(c>rec.n)rec={n:c,who:m.who}}
    const ws=m.body.toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(Boolean);p.wc+=ws.length;
    for(let w of ws){w=w.replace(/^['"]+|['"]+$/g,'');if(w.length<3||STOP.has(w)||/^[חה]+$/.test(w)||/^\d+$/.test(w))continue;p.words[w]=(p.words[w]||0)+1}
@@ -526,7 +533,7 @@ function stats(msgs,noTime){
  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
  const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
  const people=Object.entries(P).map(([name,p])=>({name,n:p.n,voice:p.voice,laughN:p.laughN,laughAvg:p.laughN?Math.round(p.laughCh/p.laughN):0,laughTot:p.laughCh,
-  words:top(p.words),emo:top(p.emo),starts:p.starts,rep:med(p.rep),wpm:p.tm?Math.round(p.wc/p.tm*10)/10:0})).sort((a,b)=>b.n-a.n);
+  words:top(p.words),emo:top(p.emo),emoC:top(p.emo).map(e=>p.emo[e]),starts:p.starts,rep:med(p.rep),wpm:p.tm?Math.round(p.wc/p.tm*10)/10:0})).sort((a,b)=>b.n-a.n);
  people.forEach((p,i)=>p.col=COL[i%8]);
  const pairList=Object.entries(pairs).map(([k,c])=>{const [a,b]=k.split('|');return{a,b,c}}).sort((x,y)=>y.c-x.c);
  const late=hours.slice(22).reduce((a,b)=>a+b,0)+hours.slice(0,4).reduce((a,b)=>a+b,0);
@@ -573,14 +580,14 @@ function makeQuiz(msgs,s){
  return pick;
 }
 /* ---------- state ---------- */
-let CTYPE='',DEL0=[],MSGS0=null,NT=false,NAMES={},MSGS=null,S=null,R=null,CHAT='',ME='',THEM=ALL,CRUSH=false,DEMOF=false,SHARED=false,SHARE=null,QA=[];
+let CTYPE='',CALL0=[],DEL0=[],MSGS0=null,NT=false,NAMES={},MSGS=null,S=null,R=null,CHAT='',ME='',THEM=ALL,CRUSH=false,DEMOF=false,SHARED=false,SHARE=null,QA=[];
 let PAGES=[],cur=0;
 const show1=id=>{for(const x of ['land','setup','load','rep'])$('#'+x).classList.toggle('hide',x!==id);if(id==='land')scrollTo(0,0)};
 
 /* ---------- landing ---------- */
 $('#start').onclick=()=>$('#upload').scrollIntoView();
 async function ingest(txt,demo){
- const {msgs,noTime,deleted}=parse(txt);
+ const {msgs,noTime,deleted,calls}=parse(txt);CALL0=calls||[];
  if(msgs.length<10){status(msgs.length?`זיהיתי רק ${msgs.length} הודעות. צריך לפחות 10 כדי שיהיה מה לנתח.`:"לא זיהיתי פה שיחה. בוואטסאפ: ייצוא צ'אט ← ללא מדיה. בהדבקה: כל הודעה בשורה, בפורמט שם: הודעה.",true);return}
  const names=new Set(msgs.map(m=>m.who));
  if(names.size<2){status('זיהיתי רק משתתף אחד. צריך לפחות שניים בשיחה.',true);return}
@@ -660,6 +667,7 @@ $('#demo').onclick=()=>ingest(DEMO,true);
 /* ---------- setup ---------- */
 function recompute(){
  MSGS=MSGS0.map(m=>({...m,who:NAMES[m.who]||m.who}));S=stats(MSGS,NT);S.quiz=makeQuiz(MSGS,S);CHAT=chatText(MSGS);
+ const cc={};for(const w of CALL0){const n=NAMES[w]||w;cc[n]=(cc[n]||0)+1}for(const p of S.people)p.calls=cc[p.name]||0;
  const dc={};for(const w of DEL0){const n=NAMES[w]||w;dc[n]=(dc[n]||0)+1}S.deleted=Object.entries(dc).map(([name,c])=>({name,c})).sort((a,b)=>b.c-a.c);
 }
 const cleanName=n=>n.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/\s+/g,' ').trim();
@@ -790,7 +798,7 @@ function vsData(){
  const a=P(ME);let b,bn;
  if(THEM===ALL){const o=S.people.filter(p=>p.name!==ME),k=o.length||1;bn='כל השאר (ממוצע)';
   const avg=f=>o.reduce((s,p)=>s+(f(p)||0),0)/k;const reps=o.map(p=>p.rep).filter(x=>x!=null);
-  b={n:Math.round(avg(p=>p.n)),starts:Math.round(avg(p=>p.starts)),rep:reps.length?reps.reduce((x,y)=>x+y,0)/reps.length:null,wpm:Math.round(avg(p=>p.wpm)*10)/10,laughN:Math.round(avg(p=>p.laughN)),voice:Math.round(avg(p=>p.voice))};
+  b={calls:Math.round(avg(p=>p.calls)),n:Math.round(avg(p=>p.n)),starts:Math.round(avg(p=>p.starts)),rep:reps.length?reps.reduce((x,y)=>x+y,0)/reps.length:null,wpm:Math.round(avg(p=>p.wpm)*10)/10,laughN:Math.round(avg(p=>p.laughN)),voice:Math.round(avg(p=>p.voice))};
  }else{b=P(THEM);bn=THEM}
  return{a,b,an:ME,bn};
 }
@@ -817,11 +825,11 @@ function buildPages(){
   <div class="legend"><span class="a">${esc(v.an)}</span><span class="b">${esc(v.bn)}</span></div>
   <div class="vs">${vsRow('הודעות',v.a.n,v.b.n)}${vsRow('מי פותח שיחות',v.a.starts,v.b.starts,'יוזמה')}
   ${S.noTime?'':vsRow('זמן תגובה',v.a.rep,v.b.rep,'פחות = מהר יותר',mins)}${vsRow('מילים להודעה',v.a.wpm,v.b.wpm,'מי כותב ארוך')}
-  ${vsRow('פעמים שצחק',v.a.laughN,v.b.laughN,'חחח')}${(v.a.voice||v.b.voice)?vsRow('הודעות קוליות',v.a.voice,v.b.voice):''}</div>
+  ${vsRow('פעמים שצחק',v.a.laughN,v.b.laughN,'חחח')}${(v.a.voice||v.b.voice)?vsRow('הודעות קוליות',v.a.voice,v.b.voice):''}${(v.a.calls||v.b.calls)?vsRow('שיחות טלפון',v.a.calls,v.b.calls,'מי מתקשר'):''}</div>
   <div class="tile rose" style="margin-top:22px"><h3>טביעת הצחוק</h3>${cols(p=>`<div class="laugh">${p.laughN?'ח'.repeat(Math.min(p.laughAvg,20)):'—'}</div><div class="sub2">${p.laughN?`בממוצע ${p.laughAvg} · ${fmt(p.laughTot)} בסך הכול`:'לא צוחק פה'}</div>`,focusPeople())}
    ${S.rec.n?`<div class="sub2" style="margin-top:12px">שיא: ${S.rec.n} ח ברצף · ${esc(S.rec.who)}</div>`:''}</div>
   <div class="tile mint"><h3>המילים הנפוצות</h3>${cols(p=>`<ul class="list">${p.words.map(w=>`<li>${esc(w)}</li>`).join('')||'<li>—</li>'}</ul>`,focusPeople())}</div>
-  <div class="tile sun"><h3>האימוג'ים הנפוצים</h3>${cols(p=>`<div class="emo">${p.emo.map(esc).join(' ')||'—'}</div>`,focusPeople())}</div>`});
+  <div class="tile sun"><h3>האימוג'ים הנפוצים</h3>${cols(p=>p.emo.length?`<div class="emos">${p.emo.map((e,i)=>`<span><b>${esc(e)}</b><small>${fmt((p.emoC||[])[i]||0)} הודעות</small></span>`).join('')}</div>`:'<div class="emo">—</div>',focusPeople())}<div class="sub2" style="margin-top:10px;font-size:14px">בכמה הודעות הופיע כל אימוג'י. תגובות (ריאקשנים) לא נשמרות בייצוא של וואטסאפ, ולכן לא נספרות.</div></div>`});
  if(S.people.length>2&&S.pairs.length)pg.push(()=>{const mx=S.pairs[0].c;const bff=S.people.slice(0,8).map(p=>{const best=S.pairs.find(x=>x.a===p.name||x.b===p.name);return best?{p:p.name,f:best.a===p.name?best.b:best.a}:null}).filter(Boolean);
   return `<h2>מי מדבר עם מי.</h2><p class="note">כמה פעמים אחד ענה לשני תוך חצי שעה</p>
   <div class="tile sky">${S.pairs.slice(0,8).map(x=>`<div class="pair"><span class="nm">${esc(x.a)} ↔ ${esc(x.b)}</span><span class="c">${fmt(x.c)}</span><div class="bar"><i style="width:${x.c/mx*100}%"></i></div></div>`).join('')}</div>
