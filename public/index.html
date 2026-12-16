@@ -272,7 +272,10 @@ select{width:100%;border-radius:16px;border:2px solid var(--line);background:#ff
 .laugh{font-weight:800;font-size:clamp(22px,6vw,32px);line-height:1.15;overflow-wrap:anywhere}
 .list{list-style:none;margin:0;padding:0;font-size:21px;font-weight:500;line-height:1.7}
 .emo{font-size:34px;line-height:1.4}
-.emos{display:flex;flex-wrap:wrap;gap:10px}.emos span{display:grid;justify-items:center;min-width:54px}.emos b{font-size:34px;font-weight:400;line-height:1.2}.emos small{font-size:12px;opacity:.75;white-space:nowrap}
+.emos{display:flex;flex-wrap:wrap;gap:10px}.emos .emb{all:unset;cursor:pointer;display:grid;justify-items:center;min-width:54px;border-radius:12px;padding:4px}.emos .emb:focus-visible{outline:3px solid var(--blue)}
+#emodlg{position:fixed;inset:0;z-index:12;background:rgba(22,20,31,.55);display:grid;place-items:end center}
+#emodlg .sh{background:#fff;width:100%;max-width:640px;max-height:80vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+#emodlg .m{border-top:1px solid var(--line);padding:10px 0;font-size:16px}#emodlg .m small{display:block;color:var(--mute);font-size:13px}.emos b{font-size:34px;font-weight:400;line-height:1.2}.emos small{font-size:12px;opacity:.75;white-space:nowrap}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) 3.5em;gap:4px 10px;align-items:center;margin-bottom:12px}
 .pair .nm{font-weight:700}.pair .bar{grid-column:1/-1;height:12px;background:var(--line);border-radius:9px;overflow:hidden}.pair .bar i{display:block;height:100%;background:var(--blue)}
 .pair .c{text-align:left;font-weight:700;font-variant-numeric:tabular-nums}
@@ -829,7 +832,7 @@ function buildPages(){
   <div class="tile rose" style="margin-top:22px"><h3>טביעת הצחוק</h3>${cols(p=>`<div class="laugh">${p.laughN?'ח'.repeat(Math.min(p.laughAvg,20)):'—'}</div><div class="sub2">${p.laughN?`בממוצע ${p.laughAvg} · ${fmt(p.laughTot)} בסך הכול`:'לא צוחק פה'}</div>`,focusPeople())}
    ${S.rec.n?`<div class="sub2" style="margin-top:12px">שיא: ${S.rec.n} ח ברצף · ${esc(S.rec.who)}</div>`:''}</div>
   <div class="tile mint"><h3>המילים הנפוצות</h3>${cols(p=>`<ul class="list">${p.words.map(w=>`<li>${esc(w)}</li>`).join('')||'<li>—</li>'}</ul>`,focusPeople())}</div>
-  <div class="tile sun"><h3>האימוג'ים הנפוצים</h3>${cols(p=>p.emo.length?`<div class="emos">${p.emo.map((e,i)=>`<span><b>${esc(e)}</b><small>${fmt((p.emoC||[])[i]||0)} הודעות</small></span>`).join('')}</div>`:'<div class="emo">—</div>',focusPeople())}<div class="sub2" style="margin-top:10px;font-size:14px">בכמה הודעות הופיע כל אימוג'י. תגובות (ריאקשנים) לא נשמרות בייצוא של וואטסאפ, ולכן לא נספרות.</div></div>`});
+  <div class="tile sun"><h3>האימוג'ים הנפוצים</h3>${cols(p=>p.emo.length?`<div class="emos">${p.emo.map((e,i)=>`<button type="button" class="emb" data-emo="${esc(e)}" data-who="${esc(p.name)}" aria-label="להראות את ההודעות עם ${esc(e)}"><b>${esc(e)}</b><small>${fmt((p.emoC||[])[i]||0)} הודעות</small></button>`).join('')}</div>`:'<div class="emo">—</div>',focusPeople())}<div class="sub2" style="margin-top:10px;font-size:14px">בכמה הודעות הופיע כל אימוג'י (לחיצה מראה את ההודעות). תגובות (ריאקשנים) לא נשמרות בייצוא של וואטסאפ, ולכן לא נספרות.</div></div>`});
  if(S.people.length>2&&S.pairs.length)pg.push(()=>{const mx=S.pairs[0].c;const bff=S.people.slice(0,8).map(p=>{const best=S.pairs.find(x=>x.a===p.name||x.b===p.name);return best?{p:p.name,f:best.a===p.name?best.b:best.a}:null}).filter(Boolean);
   return `<h2>מי מדבר עם מי.</h2><p class="note">כמה פעמים אחד ענה לשני תוך חצי שעה</p>
   <div class="tile sky">${S.pairs.slice(0,8).map(x=>`<div class="pair"><span class="nm">${esc(x.a)} ↔ ${esc(x.b)}</span><span class="c">${fmt(x.c)}</span><div class="bar"><i style="width:${x.c/mx*100}%"></i></div></div>`).join('')}</div>
@@ -895,6 +898,15 @@ function quizPage(){
   <div class="qq">${esc(x.q)}</div>
   <div class="qopts">${x.opts.map(o=>`<button type="button" data-qa="${esc(o)}" class="${QZ.ans?(o===x.a?'ok':o===QZ.ans?'no':''):''}" ${QZ.ans?'disabled':''}>${esc(o)}</button>`).join('')}</div>
   ${QZ.ans?`<p style="text-align:center;font-weight:700;font-size:19px">${QZ.ans===x.a?'✓ נכון!':`✗ זה היה ${esc(x.a)}`}</p><button class="blue" id="qnext" style="width:100%">${QZ.i+1<q.length?'לשאלה הבאה':'לתוצאה'}</button>`:''}</div>`;
+}
+function showEmoji(who,e){
+ const list=(MSGS||[]).filter(m=>m.who===who&&!m.media&&emojis(m.body).includes(e));
+ const d=document.createElement('div');d.id='emodlg';d.setAttribute('role','dialog');d.setAttribute('aria-label','הודעות עם '+e);
+ d.innerHTML=`<div class="sh"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">${esc(e)} אצל ${esc(who)} · ${fmt(list.length)} הודעות</h3><button class="ghost" id="emox" style="min-height:40px;padding:6px 14px">סגירה</button></div>
+  ${MSGS?'':'<p class="note">בדוח ששותף אין גישה להודעות עצמן.</p>'}
+  ${list.slice(0,40).map(m=>`<div class="m">${esc(m.body)}<small>${S.noTime?'':m.t.toLocaleString('he-IL',{day:'numeric',month:'numeric',year:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}
+  ${list.length>40?`<p class="note">ועוד ${fmt(list.length-40)}…</p>`:''}</div>`;
+ document.body.appendChild(d);const close=()=>d.remove();d.onclick=x=>{if(x.target===d)close()};d.querySelector('#emox').onclick=close;d.querySelector('#emox').focus();
 }
 function wireQuiz(){
  document.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{if(QZ.ans)return;const x=S.quiz[QZ.i];QZ.ans=b.dataset.qa;if(QZ.ans===x.a)QZ.score++;rerender()});
@@ -995,7 +1007,8 @@ function wirePage(){
   got.forEach((g,i)=>{if(g.status==='fulfilled')Object.assign(R,verifyQuotes(g.value))});
   R._missing=R._missing.filter((_,i)=>got[i].status!=='fulfilled');
   const keep=cur;PAGES=buildPages();show(Math.min(keep,PAGES.length-1));};
- wireQuiz();wireWheel();wireAwards();
+ wireQuiz();wireWheel();
+ document.querySelectorAll('.emb').forEach(b=>b.onclick=()=>showEmoji(b.dataset.who,b.dataset.emo));wireAwards();
  const ws=$('#wasend');if(ws)ws.onclick=()=>wa(R?waReport():`👀 בדקתי את הצ'אט שלנו בסקיבידי: ${location.origin}`);
 }
 function wireShare(){
